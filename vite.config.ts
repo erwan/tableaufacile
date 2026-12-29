@@ -10,7 +10,6 @@ const rootDir = path.dirname(fileURLToPath(import.meta.url));
 export default defineConfig({
   root: path.resolve(rootDir, "web"),
   base: "./",
-  publicDir: path.resolve(rootDir, "assets"),
   plugins: [tailwindcss(), svelte()],
   server: {
     fs: {

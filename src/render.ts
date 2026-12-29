@@ -4,7 +4,7 @@
  * Geometry follows the standard DIN rail pitch: one module is 18 mm wide.
  * Band heights are taken from qlefevre/etiquettes-tableau-electrique's print CSS.
  *
- * Pure and browser-safe: icon bytes are supplied via an IconLoader callback.
+ * Pure and browser-safe: icons are drawn as crisp native vector paths.
  */
 
 import {
@@ -12,7 +12,6 @@ import {
   StandardFonts,
   rgb,
   type PDFFont,
-  type PDFImage,
   type PDFPage,
   type RGB,
 } from "pdf-lib";
@@ -36,7 +35,7 @@ import {
   stripHeight,
   type FormatName,
 } from "./constants.js";
-import type { IconName } from "./icons.js";
+import { getIconPath } from "./icons.js";
 import type { Module, Panel } from "./panel.js";
 
 export {
@@ -65,10 +64,7 @@ export {
 
 const BLACK = rgb(0, 0, 0);
 const WHITE = rgb(1, 1, 1);
-
-export type IconLoader = (
-  stem: IconName,
-) => Promise<Uint8Array> | Uint8Array;
+const ICON_VIEWBOX = 24;
 
 export interface RenderResult {
   bytes: Uint8Array;
@@ -210,7 +206,6 @@ interface RenderFonts {
 function drawModule(
   page: PDFPage,
   module: Module,
-  iconImage: PDFImage | undefined,
   fonts: RenderFonts,
   x: number,
   top: number,
@@ -228,14 +223,15 @@ function drawModule(
     color: BLACK,
   });
 
-  if (iconImage) {
+  if (module.icon) {
+    const svgPath = getIconPath(module.icon);
     const side = Math.min(f.icon - 2 * ICON_PAD, width - 2 * ICON_PAD);
-    if (side > 0) {
-      page.drawImage(iconImage, {
+    if (svgPath && side > 0) {
+      page.drawSvgPath(svgPath, {
         x: cx - side / 2,
-        y: top - f.icon + (f.icon - side) / 2,
-        width: side,
-        height: side,
+        y: top - (f.icon - side) / 2,
+        scale: side / ICON_VIEWBOX,
+        color: BLACK,
       });
     }
   }
@@ -344,7 +340,6 @@ function drawCutMarks(
 function drawRow(
   page: PDFPage,
   modules: Module[],
-  iconImages: Map<IconName, PDFImage>,
   fonts: RenderFonts,
   x0: number,
   top: number,
@@ -362,8 +357,7 @@ function drawRow(
   let x = x0;
   for (const module of modules) {
     const width = MODULE_W * module.size;
-    const iconImage = module.icon ? iconImages.get(module.icon) : undefined;
-    drawModule(page, module, iconImage, fonts, x, top, width, fmt);
+    drawModule(page, module, fonts, x, top, width, fmt);
     x += width;
   }
 
@@ -390,10 +384,7 @@ function drawRow(
 /**
  * Render a Panel to PDF bytes. Works identically in Node.js and the browser.
  */
-export async function renderPdf(
-  panel: Panel,
-  loadIcon: IconLoader,
-): Promise<RenderResult> {
+export async function renderPdf(panel: Panel): Promise<RenderResult> {
   const pdfDoc = await PDFDocument.create();
   pdfDoc.setTitle(panel.title || "Étiquettes tableau électrique");
   pdfDoc.setAuthor("etiquettes");
@@ -402,19 +393,6 @@ export async function renderPdf(
     label: await pdfDoc.embedFont(StandardFonts.Helvetica),
     location: await pdfDoc.embedFont(StandardFonts.HelveticaBold),
   };
-
-  // Embed each distinct icon PNG once.
-  const stems = new Set<IconName>();
-  for (const row of panel.rows) {
-    for (const mod of row) {
-      if (mod.icon) stems.add(mod.icon);
-    }
-  }
-  const iconImages = new Map<IconName, PDFImage>();
-  for (const stem of stems) {
-    const bytes = await loadIcon(stem);
-    iconImages.set(stem, await pdfDoc.embedPng(bytes));
-  }
 
   const height = stripHeight(panel.format);
   let page = pdfDoc.addPage([A4_LANDSCAPE_W, A4_LANDSCAPE_H]);
@@ -432,7 +410,6 @@ export async function renderPdf(
     drawRow(
       page,
       row,
-      iconImages,
       fonts,
       x0,
       y,

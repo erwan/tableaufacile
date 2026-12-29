@@ -1,4 +1,4 @@
-import { mkdtempSync, readdirSync, readFileSync, rmSync, statSync, writeFileSync } from "node:fs";
+import { mkdtempSync, readFileSync, rmSync, statSync, writeFileSync } from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
@@ -9,10 +9,17 @@ import { afterEach, describe, expect, it } from "vitest";
 import { parse as parseYamlRaw } from "yaml";
 
 import { main, type CliIO } from "../src/cli.js";
-import { AVAILABLE_ICONS, normalize, resolveIcon } from "../src/icons.js";
-import { ICON_DIR, renderToFile } from "../src/node.js";
+import {
+  AVAILABLE_ICONS,
+  ICON_CATALOG,
+  ICON_CATEGORIES,
+  getIconPath,
+  normalize,
+  resolveIcon,
+} from "../src/icons.js";
+import { renderToFile } from "../src/node.js";
 import { PanelError, parse } from "../src/panel.js";
-import { MM, MODULE_W, stripHeight, type FormatName } from "../src/render.js";
+import { MM, MODULE_W, renderPdf, stripHeight, type FormatName } from "../src/render.js";
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const SAMPLE_YAML = path.join(ROOT, "sample.yaml");
@@ -172,12 +179,36 @@ describe("geometry and formats", () => {
 });
 
 describe("icons and normalisation", () => {
-  it("AVAILABLE_ICONS matches assets/icons/*.png", () => {
-    const onDisk = readdirSync(ICON_DIR)
-      .filter((f) => f.endsWith(".png"))
-      .map((f) => f.slice(0, -4))
-      .sort();
-    expect([...AVAILABLE_ICONS]).toEqual(onDisk);
+  it("every icon in AVAILABLE_ICONS has a valid SVG path and category", () => {
+    const categoryIds = new Set(ICON_CATEGORIES.map((c) => c.id));
+    expect(AVAILABLE_ICONS.length).toBeGreaterThanOrEqual(80);
+    expect(ICON_CATALOG).toHaveLength(AVAILABLE_ICONS.length);
+
+    for (const entry of ICON_CATALOG) {
+      expect(categoryIds.has(entry.category)).toBe(true);
+      const p = getIconPath(entry.id);
+      if (entry.id === "none") {
+        expect(p).toBe("");
+      } else {
+        expect(p.length).toBeGreaterThan(10);
+      }
+    }
+  });
+
+  it("renders every bundled icon to PDF without error", async () => {
+    const rows = [];
+    for (let i = 0; i < AVAILABLE_ICONS.length; i += 13) {
+      rows.push(
+        AVAILABLE_ICONS.slice(i, i + 13).map((icon) => ({
+          icon,
+          label: icon,
+        })),
+      );
+    }
+    const panel = parse({ rows, modules_per_row: null });
+    const { bytes, pages } = await renderPdf(panel);
+    expect(pages).toBeGreaterThanOrEqual(1);
+    expect(bytes.byteLength).toBeGreaterThan(1000);
   });
 
   it.each<[string, string]>([
@@ -186,11 +217,18 @@ describe("icons and normalisation", () => {
     ["ID", "interrupteur-differentiel"],
     ["Prise de courant", "prise"],
     ["Éclairage", "eclairage"],
-    ["Télérupteur", "eclairage"],
+    ["Télérupteur", "telerupteur"],
     ["Chauffage", "radiateur"],
+    ["Sèche-serviettes", "seche-serviette"],
     ["Contacteur HP/HC", "contacteur-hphc"],
     ["Plaque de cuisson", "plaque-cuisson"],
     ["VMC", "vmc"],
+    ["Pompe à chaleur", "pompe-a-chaleur"],
+    ["PAC", "pompe-a-chaleur"],
+    ["Panneaux solaires", "solaire"],
+    ["Portail électrique", "portail"],
+    ["Box internet", "box-internet"],
+    ["Linky", "compteur"],
   ])("resolves %s -> %s", (name, stem) => {
     expect(resolveIcon(name)).toBe(stem);
   });
@@ -271,7 +309,7 @@ describe("panel parsing and validation", () => {
     }
     expect(caught).toBeInstanceOf(PanelError);
     expect((caught as PanelError).problems.join("\n")).toContain(
-      "Did you mean: prise?",
+      "Did you mean: prise",
     );
   });
 
@@ -558,7 +596,8 @@ describe("CLI", () => {
   it("supports --list-icons", async () => {
     const { io, out } = captureIO();
     expect(await main(["--list-icons"], io)).toBe(0);
-    expect(out()).toContain("31 icons available");
+    expect(out()).toContain(`${AVAILABLE_ICONS.length} icons available`);
     expect(out()).toContain("interrupteur-differentiel");
+    expect(out()).toContain("pompe-a-chaleur");
   });
 });

@@ -6,7 +6,12 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { parseArgs } from "node:util";
 
-import { ALIASES, AVAILABLE_ICONS } from "./icons.js";
+import {
+  ALIASES,
+  AVAILABLE_ICONS,
+  ICON_CATALOG,
+  ICON_CATEGORIES,
+} from "./icons.js";
 import { loadPanel, renderToFile } from "./node.js";
 import { PanelError } from "./panel.js";
 import { COLORS, FORMATS, FORMAT_NAMES, MM, stripHeight } from "./render.js";
@@ -57,14 +62,18 @@ function printIcons(io: CliIO): void {
     reverse.set(stem, list);
   }
 
-  io.stdout(`${AVAILABLE_ICONS.length} icons available:\n`);
-  for (const stem of AVAILABLE_ICONS) {
-    const aliases = reverse.get(stem);
-    if (aliases && aliases.length > 0) {
-      const extra = [...aliases].sort().join(", ");
-      io.stdout(`  ${stem.padEnd(28)} ${extra}`);
-    } else {
-      io.stdout(`  ${stem}`);
+  io.stdout(`${AVAILABLE_ICONS.length} icons available:`);
+  for (const cat of ICON_CATEGORIES) {
+    io.stdout(`\n${cat.label}:`);
+    for (const entry of ICON_CATALOG) {
+      if (entry.category !== cat.id) continue;
+      const aliases = reverse.get(entry.id);
+      if (aliases && aliases.length > 0) {
+        const extra = [...aliases].sort().join(", ");
+        io.stdout(`  ${entry.id.padEnd(28)} ${extra}`);
+      } else {
+        io.stdout(`  ${entry.id}`);
+      }
     }
   }
   io.stdout(

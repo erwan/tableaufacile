@@ -5,9 +5,16 @@
 export {
   ALIASES,
   AVAILABLE_ICONS,
+  ICON_CATALOG,
+  ICON_CATEGORIES,
+  ICON_META,
+  ICON_PATHS,
   closeIconMatches,
+  getIconPath,
   normalize,
   resolveIcon,
+  type IconCategoryId,
+  type IconEntry,
   type IconName,
 } from "./icons.js";
 
@@ -46,6 +53,5 @@ export {
   stripHeight,
   type FormatName,
   type FormatSpec,
-  type IconLoader,
   type RenderResult,
 } from "./render.js";

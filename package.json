@@ -10,14 +10,14 @@
     "etiquettes": "./dist/cli.js"
   },
   "files": [
-    "dist",
-    "assets/icons"
+    "dist"
   ],
   "scripts": {
     "build": "tsc",
     "build:web": "vite build",
     "dev": "vite",
     "preview": "vite preview",
+    "deploy": "npm run build:web && wrangler deploy",
     "typecheck": "tsc --noEmit && svelte-check --tsconfig ./web/tsconfig.json",
     "test": "vitest run",
     "test:watch": "vitest",
@@ -27,6 +27,7 @@
     "node": ">=20"
   },
   "dependencies": {
+    "@mdi/js": "^7.4.47",
     "pdf-lib": "^1.17.1",
     "yaml": "^2.7.0"
   },
@@ -39,6 +40,7 @@
     "tailwindcss": "^4.3.5",
     "typescript": "^5.7.0",
     "vite": "^7.3.8",
-    "vitest": "^3.0.0"
+    "vitest": "^3.0.0",
+    "wrangler": "^4.176.0"
   }
 }

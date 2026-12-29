@@ -1,0 +1,18 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "tableaufacile",
+  "compatibility_date": "2026-12-29",
+  "routes": [
+    {
+      "pattern": "tableaufacile.caffeinelab.net",
+      "custom_domain": true
+    }
+  ],
+  "observability": {
+    "enabled": true
+  },
+  "assets": {
+    "directory": "./dist-web",
+    "not_found_handling": "single-page-application"
+  }
+}

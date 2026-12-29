@@ -1,7 +1,7 @@
 <script lang="ts">
   import { MAX_MODULES_PER_ROW, type Module, type Panel } from "../../../src/panel.js";
   import { COLORS, DEFAULT_COLOR, FORMATS } from "../../../src/constants.js";
-  import { iconUrl } from "../lib/pdf.js";
+  import IconGlyph from "./IconGlyph.svelte";
 
   export interface Selection {
     rowIndex: number;
@@ -251,10 +251,9 @@
                   class="flex items-center justify-center p-1"
                 >
                   {#if mod.icon}
-                    <img
-                      src={iconUrl(mod.icon)}
-                      alt={mod.icon}
-                      class="max-h-full max-w-full object-contain pointer-events-none"
+                    <IconGlyph
+                      name={mod.icon}
+                      class="max-h-full max-w-full text-slate-900 pointer-events-none"
                       style="width: {iconBandPx - 10}px; height: {iconBandPx - 10}px;"
                     />
                   {:else}

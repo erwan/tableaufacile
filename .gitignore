@@ -3,6 +3,7 @@ __pycache__/
 *.py[cod]
 .venv/
 node_modules/
+.wrangler/
 dist/
 dist-web/
 build/

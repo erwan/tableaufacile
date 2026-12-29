@@ -181,46 +181,18 @@ room.
 
 ## Icons
 
-31 icons are bundled. Names are matched **case- and accent-insensitively**, and
-punctuation is ignored, so `Interrupteur différentiel`, `interrupteur
-differentiel` and `interrupteur-differentiel` are the same icon. When `icon` is
-omitted, the `label` is used to look one up.
+92 vector icons are bundled across 7 categories (*Protections & Tableau*,
+*Éclairage & Prises*, *Cuisine & Électroménager*, *Chauffage, Clim & Eau*,
+*Extérieur, Accès & Énergie*, *Réseau, Multimédia & Sécurité*, *Pièces &
+Usages*). Names are matched **case- and accent-insensitively**, and punctuation
+is ignored, so `Interrupteur différentiel`, `interrupteur differentiel` and
+`interrupteur-differentiel` are the same icon. When `icon` is omitted, the
+`label` is used to look one up.
 
-| Icon | Also accepted as |
-| --- | --- |
-| `chargeur-voiture` | Chargeur de voiture, Chargeur véhicule électrique |
-| `chaudiere` | Chaudière |
-| `chauffe-eau` | Chauffe eau, Eau chaude, Ballon d'eau chaude |
-| `climatiseur` | Climatiseur, Clim |
-| `congelateur` | Congélateur, Congélo |
-| `contacteur-hphc` | Contacteur HP/HC, Contacteur heures creuses |
-| `contacteur-jour-nuit` | Contacteur jour/nuit |
-| `contacteur-jour-nuit2` | variant |
-| `disjoncteur` | Disjoncteur |
-| `eclairage` | Éclairage, Télérupteur, Lumière |
-| `empty` | blank plate |
-| `four` | Four |
-| `hotte` | Hotte |
-| `interphone` | Interphone |
-| `interrupteur-differentiel` | Interrupteur différentiel, Différentiel, ID |
-| `lave-linge` | Lave linge |
-| `lave-vaisselle` | Lave vaisselle |
-| `micro-ondes` | Micro ondes |
-| `none` | Vide, Libre, Aucun |
-| `parafoudre` | Parafoudre |
-| `plaque-cuisson` | Plaque de cuisson |
-| `prise` | Prise de courant, Prise 20A |
-| `prise-terre` | Prise de terre |
-| `radiateur` | Radiateur, Chauffage, Convecteur, Sèche-serviette |
-| `refrigerateur` | Réfrigérateur, Frigo |
-| `refrigerateur2` | variant |
-| `seche-linge` | Sèche linge |
-| `smart-home` | Smart Home, Domotique |
-| `sonnerie` | Sonnerie, Sonnette, Carillon |
-| `vmc` | VMC |
-| `volets` | Volets, Volet roulant |
-
-`etiquettes --list-icons` prints this list from the installed package.
+Run `etiquettes --list-icons` to print the full categorised catalogue and all
+accepted French aliases (such as `PAC` → `pompe-a-chaleur`, `Linky` →
+`compteur`, `IRVE` → `chargeur-voiture`, `Box` → `box-internet`, `RJ45` →
+`reseau`, etc.).
 
 ## Printing
 
@@ -253,15 +225,13 @@ pitch, `FORMATS` the band heights, `COLORS` the palette.
 
 ## Credits and licensing
 
-The icons come from
-[qlefevre/etiquettes-tableau-electrique](https://github.com/qlefevre/etiquettes-tableau-electrique),
-whose footer states they are *"fournies ou inspirées de
-[icons8.com](https://icons8.com/icon/set/household/ios)"*. The band colours and
-the millimetre geometry are taken from that project's print stylesheet.
+Vector icons are sourced from
+[Material Design Icons (`@mdi/js`)](https://pictogrammers.com/library/mdi/)
+(Apache-2.0 license), complemented by 6 custom 24×24 IEC/household vector
+symbols (`disjoncteur`, `interrupteur-differentiel`, `parafoudre`, `four`,
+`hotte`, `seche-serviette`).
 
-> **Note:** the upstream repository ships **no LICENSE file**, so the
-> redistribution terms for the bundled PNGs are unclear. Icons8's free tier
-> requires attribution. Clear this up before using this tool commercially or
-> republishing the icons.
+The band colours and the millimetre geometry follow
+[qlefevre/etiquettes-tableau-electrique](https://github.com/qlefevre/etiquettes-tableau-electrique).
 
 The code in this repository is MIT licensed.
