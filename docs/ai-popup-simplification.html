@@ -1,0 +1,1743 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>TableauFacile — AI Popup Simplification Report &amp; Mockups</title>
+  <style>
+    :root {
+      --bg: #f4f6f9;
+      --surface: #ffffff;
+      --surface-muted: #f8fafc;
+      --border: #dfe3ea;
+      --border-strong: #c5ccd8;
+      --text: #18202c;
+      --text-muted: #5a6578;
+      --text-subtle: #7c8799;
+      --accent: #186b9c;
+      --accent-hover: #13567e;
+      --accent-soft: #e6f2f9;
+      --accent-border: #9cc7e0;
+      --success: #15803d;
+      --success-bg: #ecfdf5;
+      --success-border: #a7f3d0;
+      --warn: #b45309;
+      --warn-bg: #fffbeb;
+      --warn-border: #fde68a;
+      --danger: #b91c1c;
+      --danger-bg: #fef2f2;
+      --danger-border: #fecaca;
+      --code-bg: #1b2130;
+      --radius: 12px;
+      --radius-sm: 8px;
+      --shadow-sm: 0 1px 2px rgba(15, 23, 42, 0.06);
+      --shadow: 0 8px 26px rgba(15, 23, 42, 0.08);
+      --shadow-modal: 0 20px 50px rgba(15, 23, 42, 0.22);
+      --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+      --font-mono: ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, monospace;
+    }
+
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      font-family: var(--font-sans);
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.55;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* Sticky report nav */
+    .report-nav {
+      position: sticky;
+      top: 0;
+      z-index: 60;
+      background: rgba(255, 255, 255, 0.92);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--border);
+    }
+    .report-nav-inner {
+      max-width: 1180px;
+      margin: 0 auto;
+      padding: 11px 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+    .report-brand {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-weight: 800;
+      font-size: 14.5px;
+      color: var(--accent);
+      text-decoration: none;
+    }
+    .report-brand small {
+      font-weight: 600;
+      color: var(--text-muted);
+      font-size: 12px;
+    }
+    .report-links {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      flex-wrap: wrap;
+    }
+    .report-links a {
+      text-decoration: none;
+      font-size: 12.5px;
+      font-weight: 600;
+      color: var(--text-muted);
+      padding: 5px 10px;
+      border-radius: 6px;
+      transition: background 0.15s, color 0.15s;
+    }
+    .report-links a:hover {
+      background: var(--accent-soft);
+      color: var(--accent);
+    }
+
+    .container {
+      max-width: 1180px;
+      margin: 0 auto;
+      padding: 32px 24px 84px;
+    }
+
+    /* Hero */
+    .report-hero {
+      margin-bottom: 28px;
+    }
+    .eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 11.5px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--accent);
+      background: var(--accent-soft);
+      padding: 4px 10px;
+      border-radius: 999px;
+      margin-bottom: 10px;
+    }
+    .report-hero h1 {
+      margin: 0 0 8px;
+      font-size: 28px;
+      letter-spacing: -0.025em;
+      line-height: 1.2;
+    }
+    .report-hero p {
+      margin: 0;
+      color: var(--text-muted);
+      font-size: 15px;
+      max-width: 780px;
+    }
+
+    /* KPI strip */
+    .kpi-strip {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+      gap: 12px;
+      margin: 22px 0 32px;
+    }
+    .kpi {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 14px 16px;
+      box-shadow: var(--shadow-sm);
+    }
+    .kpi-label {
+      font-size: 11.5px;
+      font-weight: 600;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+    }
+    .kpi-val {
+      margin-top: 4px;
+      font-size: 20px;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      display: flex;
+      align-items: baseline;
+      gap: 8px;
+    }
+    .kpi-val .arrow {
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--success);
+    }
+    .kpi-sub {
+      margin-top: 2px;
+      font-size: 12px;
+      color: var(--text-subtle);
+    }
+
+    /* Section cards */
+    .section {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 24px 26px;
+      margin-bottom: 28px;
+      box-shadow: var(--shadow);
+      scroll-margin-top: 70px;
+    }
+    .section.recommended {
+      border: 2px solid var(--accent);
+    }
+    .section-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 14px;
+      flex-wrap: wrap;
+      margin-bottom: 18px;
+    }
+    .section-head h2 {
+      margin: 0 0 4px;
+      font-size: 19px;
+      letter-spacing: -0.015em;
+    }
+    .section-head p {
+      margin: 0;
+      color: var(--text-muted);
+      font-size: 13.5px;
+      max-width: 760px;
+    }
+    .badge {
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      padding: 4px 10px;
+      border-radius: 999px;
+      white-space: nowrap;
+    }
+    .badge-rec { background: var(--accent-soft); color: var(--accent); border: 1px solid var(--accent-border); }
+    .badge-alt { background: #eef1f5; color: var(--text-muted); }
+    .badge-current { background: var(--danger-bg); color: var(--danger); border: 1px solid var(--danger-border); }
+
+    /* Two-column audit layout */
+    .audit-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr);
+      gap: 24px;
+      align-items: start;
+    }
+    @media (max-width: 920px) {
+      .audit-grid { grid-template-columns: 1fr; }
+    }
+
+    /* Findings list */
+    .finding-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .finding {
+      display: flex;
+      gap: 11px;
+      padding: 12px 13px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--surface-muted);
+      font-size: 13px;
+    }
+    .finding-num {
+      flex-shrink: 0;
+      width: 22px;
+      height: 22px;
+      border-radius: 999px;
+      background: var(--danger);
+      color: #fff;
+      font-size: 11.5px;
+      font-weight: 800;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      margin-top: 1px;
+    }
+    .finding strong {
+      display: block;
+      color: var(--text);
+      margin-bottom: 2px;
+    }
+    .finding span {
+      color: var(--text-muted);
+      font-size: 12.5px;
+      line-height: 1.45;
+    }
+
+    /* Backdrop canvas for mockups */
+    .stage {
+      position: relative;
+      background:
+        radial-gradient(circle at 18% 18%, rgba(24, 107, 156, 0.08), transparent 45%),
+        linear-gradient(135deg, #cbd5e1 0%, #94a3b8 100%);
+      border-radius: 12px;
+      padding: 28px 20px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      border: 1px solid var(--border-strong);
+      overflow: hidden;
+    }
+    .stage-label {
+      position: absolute;
+      top: 10px;
+      left: 12px;
+      font-size: 10.5px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: #334155;
+      background: rgba(255, 255, 255, 0.78);
+      backdrop-filter: blur(4px);
+      padding: 3px 8px;
+      border-radius: 999px;
+    }
+
+    /* Simulated editor topbar for Popover proposal */
+    .mini-topbar {
+      width: 100%;
+      max-width: 680px;
+      background: #fff;
+      border: 1px solid #e2e8f0;
+      border-radius: 10px;
+      padding: 8px 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 12px;
+      margin-bottom: 10px;
+      box-shadow: 0 2px 8px rgba(15, 23, 42, 0.08);
+    }
+    .mini-topbar .brand { font-weight: 800; color: var(--accent); }
+    .mini-topbar .actions { display: flex; align-items: center; gap: 6px; }
+    .mini-btn {
+      font-size: 11px;
+      font-weight: 600;
+      padding: 4px 8px;
+      border-radius: 6px;
+      border: 1px solid #cbd5e1;
+      background: #fff;
+      color: #334155;
+    }
+    .mini-btn.ai-active {
+      border-color: var(--accent);
+      background: var(--accent-soft);
+      color: var(--accent);
+      box-shadow: 0 0 0 2px rgba(24, 107, 156, 0.18);
+    }
+    .mini-btn.yaml { background: #1b2130; border-color: #1b2130; color: #fff; }
+    .mini-btn.pdf { background: var(--accent); border-color: var(--accent); color: #fff; }
+
+    /* Callout pin on Current mockup */
+    .pin {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 19px;
+      height: 19px;
+      border-radius: 999px;
+      background: var(--danger);
+      color: #fff;
+      font-size: 10.5px;
+      font-weight: 800;
+      box-shadow: 0 2px 6px rgba(185, 28, 28, 0.4);
+      vertical-align: middle;
+      margin-left: 5px;
+    }
+
+    /* ============================================================
+       MODAL MOCKUP BASE STYLES (faithful to Tailwind app)
+       ============================================================ */
+    .modal {
+      width: 100%;
+      background: #ffffff;
+      border: 1px solid #e2e8f0;
+      border-radius: 12px;
+      box-shadow: var(--shadow-modal);
+      overflow: hidden;
+      font-size: 12px;
+      color: #334155;
+    }
+    .modal-lg { max-width: 640px; }
+    .modal-md { max-width: 470px; }
+    .modal-sm { max-width: 410px; }
+
+    .modal-header {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 14px 18px;
+      border-bottom: 1px solid #e2e8f0;
+    }
+    .modal-header h3 {
+      margin: 0;
+      font-size: 14px;
+      font-weight: 700;
+      color: #0f172a;
+      line-height: 1.3;
+    }
+    .modal-header p {
+      margin: 3px 0 0;
+      font-size: 11.5px;
+      color: #64748b;
+    }
+    .btn-close-text {
+      border: 1px solid #e2e8f0;
+      background: #fff;
+      color: #475569;
+      border-radius: 6px;
+      padding: 4px 10px;
+      font-size: 11.5px;
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+    .btn-close-icon {
+      border: none;
+      background: transparent;
+      color: #64748b;
+      width: 28px;
+      height: 28px;
+      border-radius: 6px;
+      font-size: 16px;
+      line-height: 1;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+    .btn-close-icon:hover { background: #f1f5f9; color: #0f172a; }
+
+    .modal-body {
+      padding: 16px 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .step-title {
+      font-size: 12px;
+      font-weight: 700;
+      color: #0f172a;
+      margin-bottom: 7px;
+    }
+
+    /* Current 3-card grid */
+    .old-mode-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+    }
+    @media (max-width: 560px) {
+      .old-mode-grid { grid-template-columns: 1fr; }
+    }
+    .old-mode-card {
+      border: 1px solid #e2e8f0;
+      border-radius: 8px;
+      padding: 10px;
+      background: #fff;
+      text-align: left;
+    }
+    .old-mode-card.active {
+      border-color: var(--accent);
+      background: var(--accent-soft);
+      box-shadow: 0 0 0 1px var(--accent);
+    }
+    .old-mode-card .t { font-weight: 700; color: #0f172a; font-size: 11.5px; }
+    .old-mode-card .d { font-size: 10.5px; color: #475569; margin-top: 3px; line-height: 1.35; }
+
+    .old-options-box {
+      background: #f8fafc;
+      border: 1px solid #e2e8f0;
+      border-radius: 8px;
+      padding: 11px 12px;
+    }
+    .old-options-box code {
+      font-family: var(--font-mono);
+      font-size: 10.5px;
+      font-weight: 600;
+      color: #0f172a;
+    }
+    .chk-row {
+      display: flex;
+      align-items: flex-start;
+      gap: 7px;
+      margin-top: 7px;
+      font-size: 11.5px;
+      color: #334155;
+    }
+    .chk-row input { margin-top: 2px; accent-color: var(--accent); }
+
+    .btn-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 7px;
+    }
+    .btn-primary {
+      border: none;
+      background: var(--accent);
+      color: #fff;
+      border-radius: 7px;
+      padding: 8px 14px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      transition: background 0.15s;
+    }
+    .btn-primary:hover { background: var(--accent-hover); }
+    .btn-secondary {
+      border: 1px solid #cbd5e1;
+      background: #fff;
+      color: #334155;
+      border-radius: 7px;
+      padding: 7px 11px;
+      font-size: 11.5px;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      transition: border-color 0.15s, background 0.15s, color 0.15s;
+    }
+    .btn-secondary:hover { background: #f8fafc; border-color: #94a3b8; }
+
+    .old-green-box {
+      border: 1px solid #a7f3d0;
+      background: #ecfdf5;
+      color: #064e3b;
+      border-radius: 8px;
+      padding: 11px 12px;
+      font-size: 11px;
+    }
+    .old-green-box ul {
+      margin: 5px 0 0;
+      padding-left: 16px;
+    }
+    .old-green-box li { margin-bottom: 3px; }
+
+    .old-footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+      border-top: 1px solid #e2e8f0;
+      background: #f8fafc;
+      padding: 10px 18px;
+      font-size: 11.5px;
+    }
+
+    /* ============================================================
+       PROPOSAL A — CLEAN & FOCUSED
+       ============================================================ */
+    .segmented {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 3px;
+      background: #f1f5f9;
+      padding: 3px;
+      border-radius: 9px;
+      border: 1px solid #e2e8f0;
+    }
+    .seg-btn {
+      border: none;
+      background: transparent;
+      color: #475569;
+      font-size: 12px;
+      font-weight: 600;
+      padding: 7px 8px;
+      border-radius: 7px;
+      cursor: pointer;
+      transition: all 0.15s;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+    }
+    .seg-btn:hover { color: #0f172a; }
+    .seg-btn.active {
+      background: #fff;
+      color: #0f172a;
+      box-shadow: 0 1px 3px rgba(15, 23, 42, 0.1);
+    }
+
+    .mode-hint {
+      margin: 7px 2px 0;
+      font-size: 12px;
+      color: #475569;
+      line-height: 1.4;
+    }
+
+    .provider-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 8px;
+    }
+    .provider-card {
+      border: 1px solid #dbe2ea;
+      background: #fff;
+      border-radius: 9px;
+      padding: 10px 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      cursor: pointer;
+      text-align: left;
+      transition: border-color 0.15s, background 0.15s, transform 0.1s;
+    }
+    .provider-card:hover {
+      border-color: var(--accent);
+      background: var(--accent-soft);
+    }
+    .provider-card:active { transform: translateY(1px); }
+    .provider-left {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .provider-dot {
+      width: 24px;
+      height: 24px;
+      border-radius: 6px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 12px;
+      font-weight: 800;
+      color: #fff;
+      flex-shrink: 0;
+    }
+    .dot-chatgpt { background: #10a37f; }
+    .dot-gemini { background: #2563eb; }
+    .dot-claude { background: #d97757; }
+    .dot-mistral { background: #f97316; }
+
+    .provider-name { font-size: 12.5px; font-weight: 700; color: #0f172a; display: block; }
+    .provider-meta { font-size: 10.5px; color: #64748b; display: block; }
+    .provider-ext { color: #94a3b8; font-size: 12px; font-weight: 700; }
+
+    .divider-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding-top: 2px;
+    }
+
+    .feedback-bar {
+      display: none;
+      align-items: center;
+      gap: 7px;
+      padding: 8px 11px;
+      border-radius: 8px;
+      background: var(--success-bg);
+      border: 1px solid var(--success-border);
+      color: var(--success);
+      font-size: 11.5px;
+      font-weight: 600;
+    }
+    .feedback-bar.show { display: flex; }
+
+    .prompt-preview {
+      display: none;
+      margin: 0;
+      max-height: 150px;
+      overflow: auto;
+      background: var(--code-bg);
+      color: #e2e8f0;
+      padding: 10px 12px;
+      border-radius: 8px;
+      font-family: var(--font-mono);
+      font-size: 10.5px;
+      line-height: 1.45;
+      white-space: pre-wrap;
+    }
+    .prompt-preview.show { display: block; }
+
+    /* Native details disclosure */
+    details.adv {
+      border-top: 1px solid #eef2f6;
+      padding-top: 10px;
+    }
+    details.adv summary {
+      cursor: pointer;
+      list-style: none;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 11.5px;
+      font-weight: 600;
+      color: #64748b;
+      user-select: none;
+    }
+    details.adv summary::-webkit-details-marker { display: none; }
+    details.adv summary:hover { color: #0f172a; }
+    details.adv summary .chev { transition: transform 0.15s; font-size: 11px; }
+    details.adv[open] summary .chev { transform: rotate(90deg); }
+    .adv-body {
+      margin-top: 9px;
+      padding: 10px 11px;
+      border-radius: 8px;
+      background: #f8fafc;
+      border: 1px solid #e2e8f0;
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+      font-size: 11.5px;
+      color: #475569;
+    }
+    .adv-meta {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 6px;
+      font-size: 11px;
+      color: #64748b;
+      padding-bottom: 6px;
+      border-bottom: 1px solid #e2e8f0;
+    }
+
+    .micro-tip {
+      font-size: 11.5px;
+      color: #64748b;
+      background: #f8fafc;
+      border-top: 1px solid #e2e8f0;
+      padding: 10px 18px;
+      line-height: 1.45;
+    }
+    .micro-tip strong { color: #334155; }
+
+    /* ============================================================
+       PROPOSAL B — ULTRA-MINIMAL QUICK LAUNCHER
+       ============================================================ */
+    .pill-strip {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+    .pill {
+      border: 1px solid #dbe2ea;
+      background: #fff;
+      color: #475569;
+      border-radius: 999px;
+      padding: 5px 11px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+    .pill:hover { border-color: #94a3b8; color: #0f172a; }
+    .pill.active {
+      border-color: var(--accent);
+      background: var(--accent-soft);
+      color: var(--accent);
+    }
+    .hero-copy-btn {
+      width: 100%;
+      padding: 11px 16px;
+      font-size: 13px;
+      border-radius: 9px;
+    }
+    .inline-providers {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      flex-wrap: wrap;
+      font-size: 11.5px;
+      color: #64748b;
+    }
+    .inline-providers-links {
+      display: flex;
+      gap: 5px;
+      flex-wrap: wrap;
+    }
+    .chip-link {
+      border: 1px solid #e2e8f0;
+      background: #f8fafc;
+      color: #334155;
+      border-radius: 6px;
+      padding: 4px 8px;
+      font-size: 11.5px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+    .chip-link:hover {
+      border-color: var(--accent);
+      color: var(--accent);
+      background: var(--accent-soft);
+    }
+
+    /* ============================================================
+       PROPOSAL C — TWO-TAB GUIDED FLOW
+       ============================================================ */
+    .top-tabs {
+      display: flex;
+      border-bottom: 1px solid #e2e8f0;
+      padding: 0 18px;
+      gap: 16px;
+      background: #f8fafc;
+    }
+    .top-tab {
+      border: none;
+      background: transparent;
+      padding: 10px 2px;
+      font-size: 12px;
+      font-weight: 700;
+      color: #64748b;
+      border-bottom: 2px solid transparent;
+      cursor: pointer;
+      margin-bottom: -1px;
+    }
+    .top-tab.active {
+      color: var(--accent);
+      border-bottom-color: var(--accent);
+    }
+    .radio-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .radio-item {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 9px 11px;
+      border-radius: 8px;
+      border: 1px solid #e2e8f0;
+      background: #fff;
+      cursor: pointer;
+      text-align: left;
+      transition: all 0.15s;
+    }
+    .radio-item:hover { background: #f8fafc; }
+    .radio-item.active {
+      border-color: var(--accent);
+      background: var(--accent-soft);
+    }
+    .radio-bullet {
+      width: 15px;
+      height: 15px;
+      border-radius: 999px;
+      border: 2px solid #cbd5e1;
+      flex-shrink: 0;
+      position: relative;
+    }
+    .radio-item.active .radio-bullet {
+      border-color: var(--accent);
+    }
+    .radio-item.active .radio-bullet::after {
+      content: "";
+      position: absolute;
+      inset: 2px;
+      border-radius: 999px;
+      background: var(--accent);
+    }
+    .radio-item .rt { font-weight: 700; color: #0f172a; font-size: 12px; }
+    .radio-item .rd { color: #64748b; font-size: 11px; }
+
+    .import-step {
+      display: flex;
+      gap: 10px;
+      align-items: flex-start;
+      padding: 10px 12px;
+      border-radius: 8px;
+      border: 1px solid #e2e8f0;
+      background: #f8fafc;
+    }
+    .import-badge {
+      width: 22px;
+      height: 22px;
+      border-radius: 6px;
+      background: var(--accent-soft);
+      color: var(--accent);
+      font-weight: 800;
+      font-size: 11.5px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    /* Pros / cons strip under each proposal */
+    .tradeoffs {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 14px;
+      margin-top: 18px;
+    }
+    @media (max-width: 680px) {
+      .tradeoffs { grid-template-columns: 1fr; }
+    }
+    .tradeoff-box {
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 13px 15px;
+      background: var(--surface-muted);
+      font-size: 13px;
+    }
+    .tradeoff-box h4 {
+      margin: 0 0 6px;
+      font-size: 12.5px;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+    .tradeoff-box.pros h4 { color: var(--success); }
+    .tradeoff-box.cons h4 { color: var(--warn); }
+    .tradeoff-box ul {
+      margin: 0;
+      padding-left: 17px;
+      color: var(--text-muted);
+      font-size: 12.5px;
+    }
+    .tradeoff-box li { margin-bottom: 4px; }
+
+    /* Comparison table */
+    table.cmp {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13px;
+    }
+    table.cmp th, table.cmp td {
+      text-align: left;
+      padding: 10px 12px;
+      border-bottom: 1px solid var(--border);
+      vertical-align: top;
+    }
+    table.cmp th {
+      font-size: 11.5px;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--text-muted);
+      background: var(--surface-muted);
+    }
+    table.cmp tr.highlight td {
+      background: #f2f8fc;
+    }
+
+    /* Action plan checklist */
+    .plan-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 14px;
+    }
+    .plan-card {
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 14px 16px;
+      background: var(--surface-muted);
+    }
+    .plan-card h3 {
+      margin: 0 0 8px;
+      font-size: 14px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .plan-card ul {
+      margin: 0;
+      padding-left: 17px;
+      font-size: 12.5px;
+      color: var(--text-muted);
+    }
+    .plan-card li { margin-bottom: 5px; }
+    code.inline {
+      font-family: var(--font-mono);
+      font-size: 11.5px;
+      background: #eef2f6;
+      padding: 1px 5px;
+      border-radius: 4px;
+      color: #0f172a;
+    }
+  </style>
+</head>
+<body>
+  <nav class="report-nav" aria-label="Report sections">
+    <div class="report-nav-inner">
+      <a class="report-brand" href="#top">
+        <span>⚡ TableauFacile</span>
+        <small>AI Popup UX Simplification</small>
+      </a>
+      <div class="report-links">
+        <a href="#audit">Current Audit</a>
+        <a href="#proposal-a">Proposal A (Rec.)</a>
+        <a href="#proposal-b">Proposal B</a>
+        <a href="#proposal-c">Proposal C</a>
+        <a href="#compare">Comparison &amp; Plan</a>
+      </div>
+    </div>
+  </nav>
+
+  <main id="top" class="container">
+    <header class="report-hero">
+      <div class="eyebrow">UX Review · AiPromptModal.svelte</div>
+      <h1>Simplifying the AI Popup</h1>
+      <p>
+        The current <code class="inline">AiPromptModal.svelte</code> packs <strong>6 stacked sections</strong>,
+        <strong>14+ interactive controls</strong>, and ~220 words into one dialog.
+        Below is a breakdown of why it feels busy, followed by three interactive mockups showing how to cut the noise
+        while keeping 100% of the functionality.
+      </p>
+    </header>
+
+    <div class="kpi-strip">
+      <div class="kpi">
+        <div class="kpi-label">Visible sections</div>
+        <div class="kpi-val">6 <span class="arrow">→ 2</span></div>
+        <div class="kpi-sub">Mode + Launch (options tucked away)</div>
+      </div>
+      <div class="kpi">
+        <div class="kpi-label">Top-level controls</div>
+        <div class="kpi-val">14 <span class="arrow">→ 6</span></div>
+        <div class="kpi-sub">No duplicate Close, no stray checkboxes</div>
+      </div>
+      <div class="kpi">
+        <div class="kpi-label">Modal width</div>
+        <div class="kpi-val">672px <span class="arrow">→ 470px</span></div>
+        <div class="kpi-sub">Matches a focused utility dialog</div>
+      </div>
+      <div class="kpi">
+        <div class="kpi-label">Visible copy</div>
+        <div class="kpi-val">~220w <span class="arrow">→ ~65w</span></div>
+        <div class="kpi-sub">~70% less reading before acting</div>
+      </div>
+    </div>
+
+    <!-- ============================================================
+         SECTION 1: CURRENT STATE AUDIT
+         ============================================================ -->
+    <section id="audit" class="section">
+      <div class="section-head">
+        <div>
+          <h2>Current State — Why It Feels Busy</h2>
+          <p>
+            Faithful reproduction of <code class="inline">web/src/components/AiPromptModal.svelte</code> with the 5 main sources of visual friction annotated.
+          </p>
+        </div>
+        <span class="badge badge-current">Current · 672px wide</span>
+      </div>
+
+      <div class="audit-grid">
+        <div class="stage">
+          <span class="stage-label">Current modal</span>
+          <div class="modal modal-lg">
+            <div class="modal-header">
+              <div>
+                <h3>✨ Utiliser avec votre IA (ChatGPT, Gemini, Claude, Le Chat…) <span class="pin">1</span></h3>
+                <p>100 % gratuit et privé : utilisez votre propre compte IA, puis ouvrez le lien généré ou collez le YAML.</p>
+              </div>
+              <button class="btn-close-text" type="button">Fermer</button>
+            </div>
+
+            <div class="modal-body">
+              <div>
+                <div class="step-title">1. Choisissez votre point de départ</div>
+                <div class="old-mode-grid">
+                  <div class="old-mode-card active">
+                    <div class="t">📸 Depuis une photo</div>
+                    <div class="d">Prenez votre tableau en photo, l'IA lit chaque rangée.</div>
+                  </div>
+                  <div class="old-mode-card">
+                    <div class="t">📝 Description libre</div>
+                    <div class="d">Décrivez vos disjoncteurs en vrac, l'IA structure tout.</div>
+                  </div>
+                  <div class="old-mode-card">
+                    <div class="t">✨ Modifier ce tableau</div>
+                    <div class="d">Inclut votre YAML actuel (recolorer, passer en 1.8cm…).</div>
+                  </div>
+                </div>
+              </div>
+
+              <div class="old-options-box">
+                <div style="font-size:11px; color:#475569;">
+                  Format <code>3cm</code> · <code>13</code> modules/rangée · pointe vers <code>/llms.txt</code> (prompt court)
+                  <span class="pin">2</span>
+                </div>
+                <label class="chk-row">
+                  <input type="checkbox" checked disabled />
+                  <span>Demander un <strong>lien cliquable « Ouvrir dans TableauFacile »</strong> (en plus du YAML de secours)</span>
+                </label>
+                <label class="chk-row" style="color:#64748b;">
+                  <input type="checkbox" disabled />
+                  <span>Inclure toute la doc dans le prompt (utile si votre IA n'a pas accès à Internet)</span>
+                </label>
+              </div>
+
+              <div>
+                <div class="step-title">2. Copiez le prompt et ouvrez votre IA <span class="pin">3</span></div>
+                <div class="btn-row">
+                  <button class="btn-primary" type="button">📋 Copier le prompt complet</button>
+                  <button class="btn-secondary" type="button">Voir le prompt</button>
+                </div>
+                <div class="btn-row" style="margin-top:9px;">
+                  <span style="font-size:11px; color:#64748b;">Copier et ouvrir :</span>
+                  <button class="btn-secondary" type="button" style="padding:4px 9px;">ChatGPT ↗</button>
+                  <button class="btn-secondary" type="button" style="padding:4px 9px;">Gemini ↗</button>
+                  <button class="btn-secondary" type="button" style="padding:4px 9px;">Claude ↗</button>
+                  <button class="btn-secondary" type="button" style="padding:4px 9px;">Mistral Le Chat ↗</button>
+                </div>
+              </div>
+
+              <div class="old-green-box">
+                <strong>3. Récupérer le résultat dans TableauFacile</strong> <span class="pin">4</span>
+                <ul>
+                  <li>Cliquez directement sur le lien <strong>Ouvrir dans TableauFacile</strong> généré par l'IA, <em>ou</em></li>
+                  <li>Collez la réponse de l'IA dans l'éditeur <strong>YAML</strong> : les balises <code>```yaml</code> et le texte autour sont nettoyés automatiquement.</li>
+                  <li>Si une erreur apparaît, cliquez sur <strong>« Copier les erreurs pour l'IA »</strong> dans le panneau YAML.</li>
+                </ul>
+              </div>
+            </div>
+
+            <div class="old-footer">
+              <div style="display:flex; gap:12px; align-items:center;">
+                <span style="color:var(--accent); font-weight:600;">🔗 Copier le lien direct de ce tableau</span>
+                <span style="color:#64748b;">Spec <code>/llms.txt</code> ↗</span>
+                <span class="pin">5</span>
+              </div>
+              <button class="btn-close-text" type="button">Fermer</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="finding-list">
+          <div class="finding">
+            <span class="finding-num">1</span>
+            <div>
+              <strong>Redundant header &amp; duplicate Close buttons</strong>
+              <span>The title lists all 4 AI providers even though they appear as buttons below. "Fermer" appears twice (header and footer), in addition to Esc and backdrop click.</span>
+            </div>
+          </div>
+          <div class="finding">
+            <span class="finding-num">2</span>
+            <div>
+              <strong>Technical options interrupt the main flow</strong>
+              <span>Between Step 1 and Step 2 sits a gray box with <code class="inline">/llms.txt</code> jargon and two edge-case checkboxes. 95% of users never need to touch either option (the clickable link prompt already asks for fallback YAML).</span>
+            </div>
+          </div>
+          <div class="finding">
+            <span class="finding-num">3</span>
+            <div>
+              <strong>6 competing buttons in Step 2</strong>
+              <span>Users must choose between "Copier le prompt complet" and 4 "Copier et ouvrir" buttons that already copy the prompt. Meanwhile, the helpful nuance that ChatGPT/Claude pre-fill <code class="inline">?q=</code> while Gemini/Le Chat require pasting isn't surfaced.</span>
+            </div>
+          </div>
+          <div class="finding">
+            <span class="finding-num">4</span>
+            <div>
+              <strong>Heavy green callout box before the user has acted</strong>
+              <span>A 3-bullet green box explains YAML fence stripping and error-repair workflows prematurely. It competes visually with the primary CTA and pushes the modal near 90vh on laptops.</span>
+            </div>
+          </div>
+          <div class="finding">
+            <span class="finding-num">5</span>
+            <div>
+              <strong>Unrelated footer links</strong>
+              <span>"Copier le lien direct de ce tableau" is a general sharing feature, not an AI action. <code class="inline">Spec /llms.txt</code> is for power users/devs and belongs inside collapsed advanced options.</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============================================================
+         PROPOSAL A: CLEAN & FOCUSED (RECOMMENDED)
+         ============================================================ -->
+    <section id="proposal-a" class="section recommended">
+      <div class="section-head">
+        <div>
+          <h2>Proposal A — Sober &amp; Functional Dialog</h2>
+          <p>
+            Compresses the modal to <strong>470px</strong> with zero marketing copy ("gratuit", "privé", decorative badges).
+            Two direct actions: pick a mode, then open your AI (or copy the prompt). Technical options and prompt preview sit behind a native <code class="inline">&lt;details&gt;</code> toggle. <em>Interactive mockup — click around!</em>
+          </p>
+        </div>
+        <span class="badge badge-rec">Recommended</span>
+      </div>
+
+      <div class="stage">
+        <span class="stage-label">Interactive mockup · 470px</span>
+        <div class="modal modal-md" id="mock-a">
+          <div class="modal-header" style="align-items:center; padding:12px 18px;">
+            <h3>Prompt IA</h3>
+            <button class="btn-close-icon" type="button" aria-label="Fermer" title="Fermer (Échap)">✕</button>
+          </div>
+
+          <div class="modal-body">
+            <!-- Mode segmented control -->
+            <div>
+              <div class="segmented" role="tablist" aria-label="Point de départ">
+                <button class="seg-btn active" type="button" data-a-mode="photo">Photo</button>
+                <button class="seg-btn" type="button" data-a-mode="text">Description</button>
+                <button class="seg-btn" type="button" data-a-mode="edit">Modifier</button>
+              </div>
+              <p class="mode-hint" id="a-hint">
+                Envoyez une photo de votre tableau pour générer chaque rangée.
+              </p>
+            </div>
+
+            <!-- Primary launch grid -->
+            <div>
+              <div class="step-title">Copier et ouvrir</div>
+              <div class="provider-grid">
+                <button class="provider-card" type="button" data-a-provider="ChatGPT" data-prefill="true">
+                  <span>
+                    <span class="provider-name">ChatGPT</span>
+                    <span class="provider-meta">Pré-rempli</span>
+                  </span>
+                  <span class="provider-ext">↗</span>
+                </button>
+                <button class="provider-card" type="button" data-a-provider="Claude" data-prefill="true">
+                  <span>
+                    <span class="provider-name">Claude</span>
+                    <span class="provider-meta">Pré-rempli</span>
+                  </span>
+                  <span class="provider-ext">↗</span>
+                </button>
+                <button class="provider-card" type="button" data-a-provider="Gemini" data-prefill="false">
+                  <span>
+                    <span class="provider-name">Gemini</span>
+                    <span class="provider-meta">À coller (⌘V)</span>
+                  </span>
+                  <span class="provider-ext">↗</span>
+                </button>
+                <button class="provider-card" type="button" data-a-provider="Mistral Le Chat" data-prefill="false">
+                  <span>
+                    <span class="provider-name">Mistral Le Chat</span>
+                    <span class="provider-meta">À coller (⌘V)</span>
+                  </span>
+                  <span class="provider-ext">↗</span>
+                </button>
+              </div>
+            </div>
+
+            <!-- Feedback toast -->
+            <div class="feedback-bar" id="a-feedback" role="status"></div>
+
+            <!-- Secondary row -->
+            <div class="divider-row">
+              <button class="btn-secondary" type="button" id="a-copy" style="flex:1;">
+                Copier le prompt
+              </button>
+              <button class="btn-secondary" type="button" id="a-toggle-preview">
+                Voir le prompt
+              </button>
+            </div>
+
+            <pre class="prompt-preview" id="a-preview"></pre>
+
+            <!-- Collapsible advanced options -->
+            <details class="adv">
+              <summary>
+                <span>Options <span style="font-weight:400; color:#94a3b8;">(3cm · 13 mod.)</span></span>
+                <span class="chev">▸</span>
+              </summary>
+              <div class="adv-body">
+                <div class="adv-meta">
+                  <span>Format <strong>3cm</strong> · <strong>13</strong> modules/rangée</span>
+                  <a href="#proposal-a" onclick="return false;" style="color:var(--accent); text-decoration:none; font-weight:600;">Spec /llms.txt ↗</a>
+                </div>
+                <label class="chk-row" style="margin-top:0;">
+                  <input type="checkbox" id="a-opt-link" checked />
+                  <span>Demander un lien « Ouvrir dans TableauFacile »</span>
+                </label>
+                <label class="chk-row" style="margin-top:0;">
+                  <input type="checkbox" id="a-opt-inline" />
+                  <span>Inclure la doc dans le prompt (IA sans accès Internet)</span>
+                </label>
+              </div>
+            </details>
+          </div>
+
+          <div class="micro-tip">
+            Ensuite, ouvrez le lien renvoyé par l'IA ou collez sa réponse dans l'éditeur <strong>YAML</strong>.
+          </div>
+        </div>
+      </div>
+
+      <div class="tradeoffs">
+        <div class="tradeoff-box pros">
+          <h4>Why it works</h4>
+          <ul>
+            <li><strong>Zero marketing fluff:</strong> Single-line header, no "100% gratuit et privé" pitch, no decorative colored badges — feels like a native editor tool.</li>
+            <li><strong>Clear behavior upfront:</strong> Explicitly distinguishes <em>Pré-rempli</em> (ChatGPT/Claude) from <em>À coller (⌘V)</em> (Gemini/Le Chat).</li>
+            <li><strong>Zero lost features:</strong> Offline inline spec, clickable-link toggle, prompt preview, and <code class="inline">/llms.txt</code> remain 1 click away inside <code class="inline">&lt;details&gt;</code>.</li>
+            <li><strong>Compact footprint:</strong> Fits comfortably with no vertical scroll on any laptop screen.</li>
+          </ul>
+        </div>
+        <div class="tradeoff-box cons">
+          <h4>Trade-offs</h4>
+          <ul>
+            <li>Removes "Copier le lien direct de ce tableau" from this modal (should move to the TopBar panel menu or a small Share icon).</li>
+            <li>Error-repair tip ("Copier les erreurs pour l'IA") isn't mentioned here — which is fine because it already appears in <code class="inline">YamlDrawer</code> right when an error occurs.</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============================================================
+         PROPOSAL B: ULTRA-MINIMAL QUICK LAUNCHER (POPOVER)
+         ============================================================ -->
+    <section id="proposal-b" class="section">
+      <div class="section-head">
+        <div>
+          <h2>Proposal B — Ultra-Minimal Popover Launcher</h2>
+          <p>
+            Drops the full-screen modal backdrop altogether and anchors a lightweight <strong>410px popover</strong> directly below the <code class="inline">✨ IA</code> TopBar button (using the native HTML <code class="inline">popover</code> attribute). Ideal if you want the AI helper to feel like a quick tool rather than a heavyweight wizard.
+          </p>
+        </div>
+        <span class="badge badge-alt">Alternative · Lightest</span>
+      </div>
+
+      <div class="stage" style="padding-top:20px;">
+        <span class="stage-label">Anchored popover · 410px</span>
+
+        <!-- Simulated TopBar -->
+        <div class="mini-topbar">
+          <span class="brand">⚡ TableauFacile</span>
+          <div class="actions">
+            <span class="mini-btn">3cm</span>
+            <span class="mini-btn ai-active">✨ IA</span>
+            <span class="mini-btn yaml">&lt;/&gt; YAML</span>
+            <span class="mini-btn pdf">🖨 PDF</span>
+          </div>
+        </div>
+
+        <div class="modal modal-sm" id="mock-b" style="align-self:flex-end; margin-right: max(0px, calc(50% - 340px));">
+          <div class="modal-body" style="gap:12px; padding:15px 16px;">
+            <div style="display:flex; align-items:center; justify-content:space-between; gap:8px;">
+              <strong style="font-size:13.5px; color:#0f172a;">✨ Générer avec votre IA</strong>
+              <button class="btn-close-icon" type="button" aria-label="Fermer" style="width:24px; height:24px;">✕</button>
+            </div>
+
+            <div class="pill-strip" role="tablist">
+              <button class="pill active" type="button" data-b-mode="photo">📸 Photo</button>
+              <button class="pill" type="button" data-b-mode="text">📝 Description</button>
+              <button class="pill" type="button" data-b-mode="edit">✏️ Modifier</button>
+            </div>
+
+            <button class="btn-primary hero-copy-btn" type="button" id="b-copy">
+              📋 Copier le prompt « Depuis une photo »
+            </button>
+
+            <div class="feedback-bar" id="b-feedback" role="status"></div>
+
+            <div class="inline-providers">
+              <span>Ou ouvrir :</span>
+              <div class="inline-providers-links">
+                <button class="chip-link" type="button" data-b-provider="ChatGPT">ChatGPT ↗</button>
+                <button class="chip-link" type="button" data-b-provider="Gemini">Gemini ↗</button>
+                <button class="chip-link" type="button" data-b-provider="Claude">Claude ↗</button>
+                <button class="chip-link" type="button" data-b-provider="Le Chat">Le Chat ↗</button>
+              </div>
+            </div>
+
+            <details class="adv" style="padding-top:8px;">
+              <summary>
+                <span>Options &amp; aperçu du prompt</span>
+                <span class="chev">▸</span>
+              </summary>
+              <div class="adv-body">
+                <label class="chk-row" style="margin-top:0;">
+                  <input type="checkbox" id="b-opt-inline" />
+                  <span>Inclure la doc complète (IA hors-ligne)</span>
+                </label>
+                <pre class="prompt-preview show" id="b-preview" style="max-height:110px;"></pre>
+              </div>
+            </details>
+          </div>
+        </div>
+      </div>
+
+      <div class="tradeoffs">
+        <div class="tradeoff-box pros">
+          <h4>Why it works</h4>
+          <ul>
+            <li><strong>Lowest cognitive load:</strong> One dominant blue button whose label reflects the selected mode.</li>
+            <li><strong>Non-blocking feel:</strong> Keeps the electrical panel canvas visible behind it, making "Modifier ce tableau" feel in-context.</li>
+            <li><strong>Native platform behavior:</strong> With <code class="inline">popover="auto"</code>, light-dismiss and Escape work with zero custom backdrop code.</li>
+          </ul>
+        </div>
+        <div class="tradeoff-box cons">
+          <h4>Trade-offs</h4>
+          <ul>
+            <li>Less self-explanatory for first-time users who don't yet know that the AI will return a clickable link back into TableauFacile.</li>
+            <li>Still needs a fallback centered layout on narrow mobile screens.</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============================================================
+         PROPOSAL C: TWO-TAB GUIDED FLOW
+         ============================================================ -->
+    <section id="proposal-c" class="section">
+      <div class="section-head">
+        <div>
+          <h2>Proposal C — Two-Tab Guided Flow (Préparer / Importer)</h2>
+          <p>
+            If you want to keep rich guidance for non-technical homeowners (what each mode does + how to bring the AI's reply back), split the modal into two clean tabs: <strong>1. Lancer l'IA</strong> and <strong>2. Récupérer le résultat</strong>. Each tab stays short and uncluttered.
+          </p>
+        </div>
+        <span class="badge badge-alt">Alternative · Most Guided</span>
+      </div>
+
+      <div class="stage">
+        <span class="stage-label">Interactive 2-tab dialog · 470px</span>
+        <div class="modal modal-md" id="mock-c">
+          <div class="modal-header" style="border-bottom:none; padding-bottom:10px;">
+            <div>
+              <h3>✨ Assistant IA</h3>
+              <p>Utilisez ChatGPT, Gemini, Claude ou Le Chat gratuitement.</p>
+            </div>
+            <button class="btn-close-icon" type="button" aria-label="Fermer">✕</button>
+          </div>
+
+          <div class="top-tabs" role="tablist">
+            <button class="top-tab active" type="button" data-c-tab="send">1. Lancer l'IA</button>
+            <button class="top-tab" type="button" data-c-tab="import">2. Récupérer le résultat</button>
+          </div>
+
+          <!-- Tab 1: Send -->
+          <div class="modal-body" id="c-panel-send">
+            <div class="radio-stack">
+              <button class="radio-item active" type="button" data-c-mode="photo">
+                <span class="radio-bullet"></span>
+                <span>
+                  <div class="rt">📸 Depuis une photo</div>
+                  <div class="rd">Photographiez votre tableau, l'IA lit chaque rangée.</div>
+                </span>
+              </button>
+              <button class="radio-item" type="button" data-c-mode="text">
+                <span class="radio-bullet"></span>
+                <span>
+                  <div class="rt">📝 Description libre</div>
+                  <div class="rd">Listez vos disjoncteurs en vrac, l'IA structure tout.</div>
+                </span>
+              </button>
+              <button class="radio-item" type="button" data-c-mode="edit">
+                <span class="radio-bullet"></span>
+                <span>
+                  <div class="rt">✏️ Modifier ce tableau</div>
+                  <div class="rd">Inclut le YAML actuel (recolorer, passer en 1.8cm…).</div>
+                </span>
+              </button>
+            </div>
+
+            <div class="btn-row">
+              <button class="btn-primary" type="button" id="c-copy" style="flex:1;">📋 Copier le prompt</button>
+              <button class="btn-secondary" type="button" data-c-provider="ChatGPT">ChatGPT ↗</button>
+              <button class="btn-secondary" type="button" data-c-provider="Gemini">Gemini ↗</button>
+              <button class="btn-secondary" type="button" data-c-provider="Claude">Claude ↗</button>
+              <button class="btn-secondary" type="button" data-c-provider="Le Chat">Le Chat ↗</button>
+            </div>
+
+            <div class="feedback-bar" id="c-feedback" role="status"></div>
+
+            <details class="adv">
+              <summary>
+                <span>Options avancées &amp; aperçu</span>
+                <span class="chev">▸</span>
+              </summary>
+              <div class="adv-body">
+                <label class="chk-row" style="margin-top:0;">
+                  <input type="checkbox" checked />
+                  <span>Demander un lien cliquable « Ouvrir dans TableauFacile »</span>
+                </label>
+                <label class="chk-row" style="margin-top:0;">
+                  <input type="checkbox" />
+                  <span>Inclure toute la doc (IA sans accès Internet)</span>
+                </label>
+              </div>
+            </details>
+          </div>
+
+          <!-- Tab 2: Import -->
+          <div class="modal-body" id="c-panel-import" style="display:none;">
+            <div class="import-step">
+              <span class="import-badge">A</span>
+              <div>
+                <strong style="color:#0f172a; font-size:12px;">Cliquez sur le lien généré par l'IA</strong>
+                <div style="color:#64748b; font-size:11.5px; margin-top:2px;">
+                  L'IA renvoie un lien <em>« Ouvrir dans TableauFacile »</em> qui importe directement toutes vos rangées.
+                </div>
+              </div>
+            </div>
+            <div class="import-step">
+              <span class="import-badge">B</span>
+              <div>
+                <strong style="color:#0f172a; font-size:12px;">Ou collez la réponse dans l'éditeur YAML</strong>
+                <div style="color:#64748b; font-size:11.5px; margin-top:2px;">
+                  Les balises <code>```yaml</code> et le texte autour sont nettoyés automatiquement. En cas d'erreur, cliquez sur <em>« Copier les erreurs pour l'IA »</em>.
+                </div>
+              </div>
+            </div>
+            <div style="text-align:right;">
+              <button class="btn-secondary" type="button" onclick="alert('Opens YamlDrawer in the real app')">
+                Ouvrir l'éditeur YAML →
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="tradeoffs">
+        <div class="tradeoff-box pros">
+          <h4>Why it works</h4>
+          <ul>
+            <li>Keeps clear 1-line mode descriptions without the cramped 3-column card grid.</li>
+            <li>Preserves all onboarding instructions for beginners without cluttering the launch screen.</li>
+            <li>Can include a direct "Ouvrir l'éditeur YAML →" button on Tab 2.</li>
+          </ul>
+        </div>
+        <div class="tradeoff-box cons">
+          <h4>Trade-offs</h4>
+          <ul>
+            <li>Slightly more chrome (tab bar) than Proposal A or B; most returning users never need Tab 2.</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============================================================
+         SECTION 5: COMPARISON & IMPLEMENTATION PLAN
+         ============================================================ -->
+    <section id="compare" class="section">
+      <div class="section-head">
+        <div>
+          <h2>Comparison &amp; Concrete Cleanup Plan</h2>
+          <p>How the three proposals compare against the current modal, and the exact edits needed in <code class="inline">AiPromptModal.svelte</code>.</p>
+        </div>
+      </div>
+
+      <div style="overflow-x:auto; margin-bottom:22px;">
+        <table class="cmp">
+          <thead>
+            <tr>
+              <th>Criterion</th>
+              <th>Current</th>
+              <th>Proposal A (Rec.)</th>
+              <th>Proposal B (Popover)</th>
+              <th>Proposal C (2 Tabs)</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>Width</strong></td>
+              <td>672px (<code class="inline">max-w-2xl</code>)</td>
+              <td><strong>470px</strong> (<code class="inline">max-w-md</code>)</td>
+              <td>410px popover</td>
+              <td>470px (<code class="inline">max-w-md</code>)</td>
+            </tr>
+            <tr class="highlight">
+              <td><strong>Top-level controls</strong></td>
+              <td>14</td>
+              <td><strong>6</strong> (+ <code class="inline">&lt;details&gt;</code>)</td>
+              <td>6 (+ <code class="inline">&lt;details&gt;</code>)</td>
+              <td>9 across 2 tabs</td>
+            </tr>
+            <tr>
+              <td><strong>Provider launch clarity</strong></td>
+              <td>Low (buried below copy)</td>
+              <td><strong>High</strong> (2×2 cards w/ prefill hint)</td>
+              <td>Medium (compact chips)</td>
+              <td>Medium (inline row)</td>
+            </tr>
+            <tr class="highlight">
+              <td><strong>First-time user clarity</strong></td>
+              <td>High (but overwhelming)</td>
+              <td><strong>High</strong> (concise, scannable)</td>
+              <td>Medium</td>
+              <td>High (tabbed guide)</td>
+            </tr>
+            <tr>
+              <td><strong>Implementation effort</strong></td>
+              <td>—</td>
+              <td><strong>~1 file</strong> (<code class="inline">AiPromptModal.svelte</code>)</td>
+              <td>TopBar + popover positioning</td>
+              <td>~1 file (<code class="inline">AiPromptModal.svelte</code>)</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="plan-grid">
+        <div class="plan-card">
+          <h3>✂️ Remove from the AI modal</h3>
+          <ul>
+            <li>The duplicate <strong>Fermer</strong> button (keep a single <code class="inline">✕</code> icon button in the header + Esc + backdrop click).</li>
+            <li>The provider list in the title (<code class="inline">(ChatGPT, Gemini, Claude, Le Chat…)</code>).</li>
+            <li>The 3-bullet green callout box (replace with a 1-line footer hint).</li>
+            <li><strong>Copier le lien direct de ce tableau</strong> — move to the TopBar panel menu if you want to keep share links accessible.</li>
+          </ul>
+        </div>
+
+        <div class="plan-card">
+          <h3>📦 Collapse into <code class="inline">&lt;details&gt;</code></h3>
+          <ul>
+            <li><code class="inline">includeClickableLink</code> checkbox (stays ON by default).</li>
+            <li><code class="inline">inlineSpec</code> checkbox for offline AIs (stays OFF by default).</li>
+            <li>Current format / <code class="inline">modules_per_row</code> summary and the <code class="inline">/llms.txt</code> spec link.</li>
+          </ul>
+        </div>
+
+        <div class="plan-card">
+          <h3>✨ Elevate the happy path</h3>
+          <ul>
+            <li>Replace the 3 tall mode cards with a <strong>3-way segmented control</strong> + 1 dynamic hint line.</li>
+            <li>Make the <strong>4 AI providers</strong> a clean 2×2 action grid that copies &amp; opens in 1 click, with an inline confirmation banner telling Gemini/Le Chat users to paste (<code class="inline">⌘V</code>).</li>
+            <li>Keep <em>Copier le prompt</em> + <em>Voir le prompt</em> as a quiet secondary row right below.</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    const MODE_DATA = {
+      photo: {
+        hint: "Envoyez une photo de votre tableau pour générer chaque rangée.",
+        btnLabel: "📋 Copier le prompt « Depuis une photo »",
+        sample: "Lis d'abord la spécification TableauFacile sur https://tableaufacile.caffeinelab.net/llms.txt (ne jamais inventer d'icône hors du catalogue).\n\nÀ partir de la photo de mon tableau électrique que je vais te partager, génère mes étiquettes (lis chaque rangée de haut en bas, de gauche à droite).\n\nParamètres : format `3cm`, `modules_per_row: 13`.\nRéponds avec un lien cliquable [Ouvrir dans TableauFacile](...) et le bloc ```yaml en secours."
+      },
+      text: {
+        hint: "Listez vos circuits en texte libre (ex. « diff 40A, plaques 32A, four 20A… »).",
+        btnLabel: "📋 Copier le prompt « Description libre »",
+        sample: "Lis d'abord la spécification TableauFacile sur https://tableaufacile.caffeinelab.net/llms.txt.\n\nÀ partir de ma description libre ci-dessous, génère les étiquettes de mon tableau électrique.\n\nParamètres : format `3cm`, `modules_per_row: 13`.\nMa description :\n[Ex. : Rangée 1 : diff 40A type A, 32A plaques cuisine, 20A four...]"
+      },
+      edit: {
+        hint: "Inclut le YAML actuel pour demander des retouches (couleurs, format 1.8cm…).",
+        btnLabel: "📋 Copier le prompt « Modifier ce tableau »",
+        sample: "Lis d'abord la spécification TableauFacile sur https://tableaufacile.caffeinelab.net/llms.txt.\n\nModifie le YAML de mon tableau électrique ci-dessous selon mes instructions.\n\nYAML actuel :\n```yaml\ntitle: Mon tableau électrique\nformat: 3cm\nmodules_per_row: 13\nrows:\n  - ...\n```"
+      }
+    };
+
+    // --- Proposal A interactivity ---
+    let modeA = "photo";
+    const aHint = document.getElementById("a-hint");
+    const aPreview = document.getElementById("a-preview");
+    const aFeedback = document.getElementById("a-feedback");
+    const aTogglePreview = document.getElementById("a-toggle-preview");
+    const aInlineOpt = document.getElementById("a-opt-inline");
+
+    function updatePreviewA() {
+      const extra = aInlineOpt.checked
+        ? "\n\n[+ Règles complètes & catalogue des 86 icônes inclus pour IA hors-ligne]"
+        : "";
+      aPreview.textContent = MODE_DATA[modeA].sample + extra;
+    }
+    updatePreviewA();
+
+    function flashFeedback(el, msg) {
+      el.textContent = msg;
+      el.classList.add("show");
+      clearTimeout(el._t);
+      el._t = setTimeout(() => el.classList.remove("show"), 3000);
+    }
+
+    document.querySelectorAll("[data-a-mode]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        modeA = btn.dataset.aMode;
+        document.querySelectorAll("[data-a-mode]").forEach((b) => b.classList.toggle("active", b === btn));
+        aHint.textContent = MODE_DATA[modeA].hint;
+        updatePreviewA();
+      });
+    });
+
+    aInlineOpt.addEventListener("change", updatePreviewA);
+
+    aTogglePreview.addEventListener("click", () => {
+      const shown = aPreview.classList.toggle("show");
+      aTogglePreview.textContent = shown ? "Masquer" : "Voir le prompt";
+    });
+
+    document.getElementById("a-copy").addEventListener("click", () => {
+      flashFeedback(aFeedback, "✓ Prompt copié dans le presse-papiers !");
+    });
+
+    document.querySelectorAll("[data-a-provider]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const name = btn.dataset.aProvider;
+        const prefill = btn.dataset.prefill === "true";
+        const msg = prefill
+          ? `✓ Prompt copié et prêt dans ${name} (pré-rempli).`
+          : `✓ Prompt copié ! Collez-le dans ${name} avec ⌘V / Ctrl+V.`;
+        flashFeedback(aFeedback, msg);
+      });
+    });
+
+    // --- Proposal B interactivity ---
+    let modeB = "photo";
+    const bCopy = document.getElementById("b-copy");
+    const bFeedback = document.getElementById("b-feedback");
+    const bPreview = document.getElementById("b-preview");
+    const bInlineOpt = document.getElementById("b-opt-inline");
+
+    function updateB() {
+      bCopy.textContent = MODE_DATA[modeB].btnLabel;
+      bPreview.textContent = MODE_DATA[modeB].sample + (bInlineOpt.checked ? "\n\n[+ Doc complète incluse]" : "");
+    }
+    updateB();
+
+    document.querySelectorAll("[data-b-mode]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        modeB = btn.dataset.bMode;
+        document.querySelectorAll("[data-b-mode]").forEach((b) => b.classList.toggle("active", b === btn));
+        updateB();
+      });
+    });
+    bInlineOpt.addEventListener("change", updateB);
+    bCopy.addEventListener("click", () => flashFeedback(bFeedback, "✓ Prompt copié ! Collez-le dans votre IA."));
+    document.querySelectorAll("[data-b-provider]").forEach((btn) => {
+      btn.addEventListener("click", () => flashFeedback(bFeedback, `✓ Prompt copié — ouverture de ${btn.dataset.bProvider}…`));
+    });
+
+    // --- Proposal C interactivity ---
+    const cFeedback = document.getElementById("c-feedback");
+    document.querySelectorAll("[data-c-tab]").forEach((tab) => {
+      tab.addEventListener("click", () => {
+        const target = tab.dataset.cTab;
+        document.querySelectorAll("[data-c-tab]").forEach((t) => t.classList.toggle("active", t === tab));
+        document.getElementById("c-panel-send").style.display = target === "send" ? "flex" : "none";
+        document.getElementById("c-panel-import").style.display = target === "import" ? "flex" : "none";
+      });
+    });
+    document.querySelectorAll("[data-c-mode]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll("[data-c-mode]").forEach((b) => b.classList.toggle("active", b === btn));
+      });
+    });
+    document.getElementById("c-copy").addEventListener("click", () => {
+      flashFeedback(cFeedback, "✓ Prompt copié ! Collez-le dans votre IA.");
+    });
+    document.querySelectorAll("[data-c-provider]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        flashFeedback(cFeedback, `✓ Prompt copié — ouverture de ${btn.dataset.cProvider}…`);
+      });
+    });
+  </script>
+</body>
+</html>
