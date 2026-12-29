@@ -15,7 +15,7 @@ import {
   MODULE_W,
   PAGE_MARGIN,
   type FormatName,
-} from "./render.js";
+} from "./constants.js";
 
 const HEX_RE = /^#[0-9a-fA-F]{6}$/;
 

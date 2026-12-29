@@ -1,0 +1,1550 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>TableauFacile — Plan d'architecture &amp; Maquettes Web App</title>
+  <style>
+    :root {
+      --bg: #f6f7f9;
+      --surface: #ffffff;
+      --surface-muted: #f0f2f5;
+      --surface-dark: #141820;
+      --surface-code: #1b2130;
+      --border: #dfe3ea;
+      --border-strong: #c5ccd8;
+      --text: #18202c;
+      --text-muted: #5a6578;
+      --text-light: #e6ebf2;
+      --accent: #186b9c;
+      --accent-hover: #13567e;
+      --accent-soft: #e6f2f9;
+      --success: #2f8125;
+      --success-soft: #eaf5e8;
+      --warn: #b4690e;
+      --warn-soft: #fdf4e3;
+      --danger: #cc0000;
+      --danger-soft: #fdeaea;
+      --radius: 10px;
+      --radius-sm: 6px;
+      --shadow-sm: 0 1px 2px rgba(16, 24, 40, 0.06);
+      --shadow: 0 6px 20px rgba(16, 24, 40, 0.08);
+      --shadow-lg: 0 16px 40px rgba(16, 24, 40, 0.14);
+      --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+      --font-mono: ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, monospace;
+
+      /* Palette officielle etiquettes */
+      --c-gris: #666666;
+      --c-bleu: #186b9c;
+      --c-ocre: #e49d21;
+      --c-violet: #772581;
+      --c-rouge: #cc0000;
+      --c-vert: #2f8125;
+      --c-marron: #9c4918;
+      --c-orange: #ff7100;
+      --c-bleuvert: #2dacb7;
+    }
+
+    * { box-sizing: border-box; }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      margin: 0;
+      font-family: var(--font-sans);
+      color: var(--text);
+      background: var(--bg);
+      line-height: 1.55;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* --- Top Navigation --- */
+    .doc-nav {
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      background: rgba(255, 255, 255, 0.92);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--border);
+    }
+    .doc-nav-inner {
+      max-width: 1220px;
+      margin: 0 auto;
+      padding: 12px 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+    .doc-brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 700;
+      font-size: 16px;
+      color: var(--text);
+      text-decoration: none;
+    }
+    .doc-brand-badge {
+      background: var(--accent);
+      color: #fff;
+      font-size: 11px;
+      font-weight: 700;
+      padding: 2px 7px;
+      border-radius: 999px;
+      letter-spacing: 0.03em;
+    }
+    .doc-links {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+    .doc-links a {
+      text-decoration: none;
+      color: var(--text-muted);
+      font-size: 13px;
+      font-weight: 500;
+      padding: 6px 10px;
+      border-radius: var(--radius-sm);
+      transition: background 0.15s, color 0.15s;
+    }
+    .doc-links a:hover {
+      background: var(--surface-muted);
+      color: var(--text);
+    }
+
+    /* --- Page Container --- */
+    .container {
+      max-width: 1220px;
+      margin: 0 auto;
+      padding: 32px 24px 80px;
+    }
+
+    header.hero {
+      background: linear-gradient(135deg, #102a43 0%, #186b9c 100%);
+      color: #fff;
+      border-radius: 16px;
+      padding: 36px 40px;
+      margin-bottom: 36px;
+      box-shadow: var(--shadow);
+    }
+    header.hero h1 {
+      margin: 0 0 10px;
+      font-size: 30px;
+      letter-spacing: -0.02em;
+    }
+    header.hero p {
+      margin: 0 0 22px;
+      max-width: 760px;
+      color: rgba(255, 255, 255, 0.88);
+      font-size: 15.5px;
+    }
+    .hero-pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+    .hero-pill {
+      background: rgba(255, 255, 255, 0.14);
+      border: 1px solid rgba(255, 255, 255, 0.24);
+      color: #fff;
+      font-size: 12.5px;
+      font-weight: 500;
+      padding: 5px 11px;
+      border-radius: 999px;
+    }
+
+    section {
+      margin-bottom: 48px;
+      scroll-margin-top: 72px;
+    }
+    h2 {
+      font-size: 22px;
+      margin: 0 0 6px;
+      letter-spacing: -0.015em;
+    }
+    .section-lead {
+      color: var(--text-muted);
+      margin: 0 0 20px;
+      font-size: 14.5px;
+    }
+    h3 {
+      font-size: 16px;
+      margin: 0 0 8px;
+    }
+
+    /* --- Cards & Grids --- */
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 18px;
+    }
+    .grid-3 {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 18px;
+    }
+    @media (max-width: 900px) {
+      .grid-2, .grid-3 { grid-template-columns: 1fr; }
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 20px 22px;
+      box-shadow: var(--shadow-sm);
+    }
+    .card.recommended {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 1px var(--accent), var(--shadow-sm);
+    }
+    .badge {
+      display: inline-block;
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      padding: 2px 8px;
+      border-radius: 999px;
+      margin-bottom: 8px;
+    }
+    .badge-rec { background: var(--accent-soft); color: var(--accent); }
+    .badge-alt { background: var(--surface-muted); color: var(--text-muted); }
+    .badge-ok { background: var(--success-soft); color: var(--success); }
+
+    ul.clean {
+      margin: 8px 0 0;
+      padding-left: 18px;
+      font-size: 13.5px;
+      color: var(--text);
+    }
+    ul.clean li { margin-bottom: 5px; }
+
+    code {
+      font-family: var(--font-mono);
+      font-size: 0.88em;
+      background: var(--surface-muted);
+      padding: 1px 5px;
+      border-radius: 4px;
+    }
+
+    /* --- Tables --- */
+    .table-wrap {
+      overflow-x: auto;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow-sm);
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13.5px;
+    }
+    th, td {
+      text-align: left;
+      padding: 12px 14px;
+      border-bottom: 1px solid var(--border);
+      vertical-align: top;
+    }
+    th {
+      background: var(--surface-muted);
+      font-weight: 600;
+      font-size: 12.5px;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+    }
+    tr:last-child td { border-bottom: none; }
+
+    /* --- Tabs for Mockups --- */
+    .tabs {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 16px;
+      flex-wrap: wrap;
+    }
+    .tab-btn {
+      appearance: none;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      font-family: inherit;
+      font-size: 13.5px;
+      font-weight: 600;
+      padding: 10px 16px;
+      border-radius: var(--radius);
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      transition: all 0.15s;
+    }
+    .tab-btn:hover { border-color: var(--accent); }
+    .tab-btn[aria-selected="true"] {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #fff;
+      box-shadow: var(--shadow-sm);
+    }
+    .tab-btn .tag {
+      font-size: 10.5px;
+      padding: 1px 6px;
+      border-radius: 999px;
+      background: rgba(0, 0, 0, 0.08);
+    }
+    .tab-btn[aria-selected="true"] .tag {
+      background: rgba(255, 255, 255, 0.22);
+    }
+
+    .mockup-panel { display: none; }
+    .mockup-panel.active { display: block; }
+
+    .mockup-caption {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: 16px;
+      margin-bottom: 12px;
+      flex-wrap: wrap;
+    }
+    .mockup-caption p {
+      margin: 0;
+      font-size: 13.5px;
+      color: var(--text-muted);
+    }
+
+    /* --- Browser Frame for Mockups --- */
+    .browser-frame {
+      background: var(--surface);
+      border: 1px solid var(--border-strong);
+      border-radius: 12px;
+      overflow: hidden;
+      box-shadow: var(--shadow-lg);
+    }
+    .browser-chrome {
+      background: #e9ecf1;
+      border-bottom: 1px solid var(--border-strong);
+      padding: 8px 14px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    .browser-dots {
+      display: flex;
+      gap: 6px;
+    }
+    .browser-dots span {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: #c5cbd6;
+    }
+    .browser-dots span:nth-child(1) { background: #ff5f56; }
+    .browser-dots span:nth-child(2) { background: #ffbd2e; }
+    .browser-dots span:nth-child(3) { background: #27c93f; }
+    .browser-url {
+      flex: 1;
+      max-width: 420px;
+      background: #fff;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 3px 10px;
+      font-size: 12px;
+      color: var(--text-muted);
+      font-family: var(--font-mono);
+    }
+
+    /* --- Shared Mockup UI Components --- */
+    .app-topbar {
+      background: #fff;
+      border-bottom: 1px solid var(--border);
+      padding: 10px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    .app-topbar-left, .app-topbar-right {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .app-logo {
+      font-weight: 800;
+      font-size: 14.5px;
+      color: var(--accent);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      margin-right: 6px;
+    }
+    .mock-select {
+      border: 1px solid var(--border-strong);
+      background: var(--surface-muted);
+      border-radius: 6px;
+      padding: 5px 10px;
+      font-size: 12.5px;
+      font-weight: 600;
+      color: var(--text);
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .save-dot {
+      font-size: 11.5px;
+      color: var(--success);
+      font-weight: 500;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+    }
+    .save-dot::before {
+      content: "";
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--success);
+    }
+    .seg {
+      display: inline-flex;
+      background: var(--surface-muted);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 2px;
+    }
+    .seg span {
+      font-size: 11.5px;
+      font-weight: 600;
+      padding: 3px 8px;
+      border-radius: 4px;
+      color: var(--text-muted);
+    }
+    .seg span.active {
+      background: #fff;
+      color: var(--text);
+      box-shadow: var(--shadow-sm);
+    }
+    .btn {
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: 600;
+      padding: 6px 11px;
+      border-radius: 6px;
+      border: 1px solid var(--border-strong);
+      background: #fff;
+      color: var(--text);
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
+    .btn:hover { background: var(--surface-muted); }
+    .btn-primary {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #fff;
+    }
+    .btn-primary:hover { background: var(--accent-hover); }
+
+    /* --- DIN Rail Strip Visual --- */
+    .din-strip-wrap {
+      background: #fff;
+      border: 1px dashed #bbbbbb;
+      padding: 10px;
+      border-radius: 4px;
+      position: relative;
+      overflow-x: auto;
+    }
+    .din-row-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 6px;
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+    .din-row {
+      display: flex;
+      width: fit-content;
+      border-top: 1px solid #222;
+      background: #fff;
+    }
+    .din-mod {
+      width: 68px;
+      flex-shrink: 0;
+      display: flex;
+      flex-direction: column;
+      cursor: pointer;
+      position: relative;
+      transition: transform 0.1s;
+    }
+    .din-mod.w2 { width: 136px; }
+    .din-mod.selected {
+      outline: 2.5px solid #186b9c;
+      outline-offset: 1px;
+      z-index: 2;
+      border-radius: 2px;
+    }
+    .din-icon {
+      height: 36px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 4px;
+    }
+    .din-icon img {
+      width: 26px;
+      height: 26px;
+      object-fit: contain;
+    }
+    .din-label {
+      height: 28px;
+      font-size: 9.5px;
+      line-height: 1.1;
+      text-align: center;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 2px 3px;
+      color: #111;
+      font-weight: 500;
+    }
+    .din-loc {
+      height: 44px;
+      font-size: 10px;
+      font-weight: 700;
+      line-height: 1.15;
+      color: #fff;
+      text-align: center;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 3px 4px;
+      border-right: 1px solid rgba(255, 255, 255, 0.85);
+    }
+    .din-mod:last-child .din-loc { border-right: none; }
+    .din-loc.empty {
+      background: transparent !important;
+      border-right: none;
+    }
+    .din-add {
+      width: 42px;
+      flex-shrink: 0;
+      border: 1px dashed var(--border-strong);
+      border-left: none;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--text-muted);
+      font-size: 18px;
+      background: #fafbfc;
+      cursor: pointer;
+    }
+
+    /* 1.8cm compact variant */
+    .din-row.compact .din-label {
+      height: 30px;
+      font-weight: 700;
+      border-right: 1px solid rgba(255, 255, 255, 0.85);
+    }
+    .din-row.compact .din-label.colored { color: #fff; }
+    .din-row.compact { border-bottom: 1px solid #222; }
+
+    /* --- Mockup A: Workbench + Inspector + YAML Drawer --- */
+    .mock-a-body {
+      display: grid;
+      grid-template-columns: 1fr 290px;
+      min-height: 420px;
+    }
+    @media (max-width: 860px) {
+      .mock-a-body { grid-template-columns: 1fr; }
+    }
+    .mock-a-canvas {
+      background: #f3f5f8;
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+      overflow-x: auto;
+    }
+    .mock-a-inspector {
+      background: #fff;
+      border-left: 1px solid var(--border);
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      font-size: 12.5px;
+    }
+    .insp-title {
+      font-weight: 700;
+      font-size: 13px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding-bottom: 8px;
+      border-bottom: 1px solid var(--border);
+    }
+    .field label {
+      display: block;
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+      margin-bottom: 4px;
+    }
+    .field input, .field textarea {
+      width: 100%;
+      border: 1px solid var(--border-strong);
+      border-radius: 6px;
+      padding: 6px 8px;
+      font-family: inherit;
+      font-size: 12.5px;
+      color: var(--text);
+      background: #fff;
+    }
+    .icon-grid {
+      display: grid;
+      grid-template-columns: repeat(6, 1fr);
+      gap: 4px;
+    }
+    .icon-cell {
+      border: 1px solid var(--border);
+      border-radius: 5px;
+      padding: 4px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: #fff;
+    }
+    .icon-cell.active {
+      border-color: var(--accent);
+      background: var(--accent-soft);
+      box-shadow: 0 0 0 1px var(--accent);
+    }
+    .icon-cell img { width: 20px; height: 20px; object-fit: contain; }
+
+    .swatches {
+      display: flex;
+      gap: 5px;
+      flex-wrap: wrap;
+      align-items: center;
+    }
+    .swatch {
+      width: 22px;
+      height: 22px;
+      border-radius: 5px;
+      border: 2px solid transparent;
+    }
+    .swatch.active {
+      border-color: #111;
+      transform: scale(1.08);
+    }
+
+    .yaml-drawer {
+      background: var(--surface-code);
+      color: var(--text-light);
+      border-top: 1px solid #2b3347;
+    }
+    .yaml-drawer-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 8px 16px;
+      background: #141925;
+      font-size: 12px;
+      cursor: pointer;
+    }
+    .yaml-drawer-content {
+      padding: 12px 16px;
+      font-family: var(--font-mono);
+      font-size: 12px;
+      line-height: 1.5;
+      overflow-x: auto;
+      white-space: pre;
+    }
+    .yaml-drawer.collapsed .yaml-drawer-content { display: none; }
+    .yk { color: #7dd3fc; }
+    .yv { color: #fde68a; }
+    .yc { color: #86efac; }
+    .ym { color: #94a3b8; }
+
+    /* --- Mockup B: Split Screen 50/50 --- */
+    .mock-b-body {
+      display: grid;
+      grid-template-columns: 42% 58%;
+      min-height: 430px;
+    }
+    @media (max-width: 860px) {
+      .mock-b-body { grid-template-columns: 1fr; }
+    }
+    .mock-b-editor {
+      background: var(--surface-code);
+      color: var(--text-light);
+      display: flex;
+      flex-direction: column;
+      border-right: 1px solid #2b3347;
+    }
+    .mock-b-editor-head {
+      padding: 8px 14px;
+      background: #141925;
+      font-size: 11.5px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      color: #94a3b8;
+    }
+    .mock-b-code {
+      padding: 14px;
+      font-family: var(--font-mono);
+      font-size: 12px;
+      line-height: 1.6;
+      flex: 1;
+      overflow-x: auto;
+      white-space: pre;
+    }
+    .mock-b-code .hl-line {
+      background: rgba(24, 107, 156, 0.32);
+      display: inline-block;
+      width: 100%;
+      margin: 0 -14px;
+      padding: 0 14px;
+    }
+    .mock-b-status {
+      padding: 8px 14px;
+      background: #152b1e;
+      color: #86efac;
+      font-size: 12px;
+      border-top: 1px solid #224430;
+    }
+    .mock-b-preview {
+      background: #f3f5f8;
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      overflow-x: auto;
+    }
+
+    /* --- Mockup C: Full-Width Inline Popover + Mode Tabs --- */
+    .mock-c-body {
+      background: #f3f5f8;
+      padding: 24px;
+      min-height: 430px;
+      position: relative;
+    }
+    .popover-mock {
+      margin-top: 10px;
+      margin-left: 110px;
+      width: 310px;
+      background: #fff;
+      border: 1px solid var(--border-strong);
+      border-radius: 10px;
+      padding: 14px;
+      box-shadow: var(--shadow-lg);
+      font-size: 12px;
+      position: relative;
+    }
+    .popover-mock::before {
+      content: "";
+      position: absolute;
+      top: -7px;
+      left: 36px;
+      width: 12px;
+      height: 12px;
+      background: #fff;
+      border-left: 1px solid var(--border-strong);
+      border-top: 1px solid var(--border-strong);
+      transform: rotate(45deg);
+    }
+
+    /* --- Diagram boxes --- */
+    .flow-diagram {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      flex-wrap: wrap;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 20px;
+      margin-bottom: 18px;
+    }
+    .flow-box {
+      background: var(--surface-muted);
+      border: 1px solid var(--border-strong);
+      border-radius: 8px;
+      padding: 10px 14px;
+      text-align: center;
+      min-width: 150px;
+    }
+    .flow-box.core {
+      background: var(--accent-soft);
+      border-color: var(--accent);
+    }
+    .flow-box strong { display: block; font-size: 13px; }
+    .flow-box span { font-size: 11.5px; color: var(--text-muted); }
+    .flow-arrow { font-size: 18px; color: var(--text-muted); font-weight: 700; }
+
+    /* --- Roadmap --- */
+    .roadmap {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 14px;
+    }
+    @media (max-width: 960px) {
+      .roadmap { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+    @media (max-width: 560px) {
+      .roadmap { grid-template-columns: 1fr; }
+    }
+    .phase {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-top: 4px solid var(--accent);
+      border-radius: var(--radius);
+      padding: 16px;
+    }
+    .phase-num {
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--accent);
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+    .phase h3 { margin: 4px 0 8px; font-size: 15px; }
+
+    /* --- Decisions Callout --- */
+    .decisions {
+      background: #fff;
+      border: 2px solid var(--accent);
+      border-radius: 12px;
+      padding: 22px 26px;
+    }
+    .decisions h2 { color: var(--accent); }
+    .decisions ol {
+      margin: 12px 0 0;
+      padding-left: 20px;
+      font-size: 14px;
+    }
+    .decisions li { margin-bottom: 8px; }
+  </style>
+</head>
+<body>
+
+  <nav class="doc-nav" aria-label="Navigation du plan">
+    <div class="doc-nav-inner">
+      <a class="doc-brand" href="#top">
+        ⚡ TableauFacile
+        <span class="doc-brand-badge">Plan Web App</span>
+      </a>
+      <div class="doc-links">
+        <a href="#mockups">Maquettes (3 approches)</a>
+        <a href="#yaml-storage">YAML &amp; localStorage</a>
+        <a href="#stack">Choix technique</a>
+        <a href="#architecture">Architecture &amp; Core</a>
+        <a href="#roadmap">Feuille de route</a>
+        <a href="#decisions">Décisions</a>
+      </div>
+    </div>
+  </nav>
+
+  <main class="container" id="top">
+
+    <header class="hero">
+      <h1>TableauFacile — Plan d'application Web</h1>
+      <p>
+        Application web statique 100 % côté client (français uniquement) pour concevoir, sauvegarder dans
+        <code>localStorage</code>, importer/exporter en YAML et imprimer au millimètre près les étiquettes
+        d'un tableau électrique français — en réutilisant directement le moteur TypeScript existant
+        (<code>src/icons.ts</code>, <code>src/panel.ts</code>, <code>src/render.ts</code>).
+      </p>
+      <div class="hero-pills">
+        <span class="hero-pill">100 % client-side (Cloudflare / GitHub Pages)</span>
+        <span class="hero-pill">UI en français</span>
+        <span class="hero-pill">Édition hybride Visuel ↔ YAML</span>
+        <span class="hero-pill">Multi-tableaux dans localStorage</span>
+        <span class="hero-pill">Même rendu PDF pdf-lib (18 mm exact)</span>
+      </div>
+    </header>
+
+    <!-- ================================================================ -->
+    <!-- 1. MOCKUPS                                                        -->
+    <!-- ================================================================ -->
+    <section id="mockups">
+      <h2>1. Maquettes d'interface — 3 approches à comparer</h2>
+      <p class="section-lead">
+        Cliquez sur les onglets ci-dessous pour comparer trois organisations possibles de l'éditeur hybride
+        (visuel + YAML). Les maquettes utilisent les vraies icônes PNG et la palette officielle du projet.
+      </p>
+
+      <div class="tabs" role="tablist" aria-label="Approches d'interface">
+        <button class="tab-btn" role="tab" aria-selected="true" data-tab="mock-a">
+          Approche A : Workbench + Inspecteur + Tiroir YAML
+          <span class="tag">Recommandée</span>
+        </button>
+        <button class="tab-btn" role="tab" aria-selected="false" data-tab="mock-b">
+          Approche B : Écran partagé 50/50 (YAML | Aperçu)
+        </button>
+        <button class="tab-btn" role="tab" aria-selected="false" data-tab="mock-c">
+          Approche C : Pleine largeur + Popover + Onglets
+        </button>
+      </div>
+
+      <!-- APPROCHE A -->
+      <div class="mockup-panel active" id="mock-a">
+        <div class="mockup-caption">
+          <p>
+            <strong>Approche A :</strong> Le tableau électrique occupe le centre. Cliquer sur un module ouvre ses
+            propriétés dans l'inspecteur à droite. Le tiroir YAML en bas s'ouvre/se replie à la demande (cliquez sur
+            sa barre noire pour tester).
+          </p>
+        </div>
+
+        <div class="browser-frame">
+          <div class="browser-chrome">
+            <div class="browser-dots"><span></span><span></span><span></span></div>
+            <div class="browser-url">https://tableaufacile.fr/</div>
+          </div>
+
+          <div class="app-topbar">
+            <div class="app-topbar-left">
+              <span class="app-logo">⚡ TableauFacile</span>
+              <span class="mock-select">📁 Maison principale (4 rangées) ▾</span>
+              <span class="save-dot">Enregistré</span>
+            </div>
+            <div class="app-topbar-right">
+              <div class="seg" title="Format d'étiquette">
+                <span>1.8cm</span>
+                <span class="active">3cm</span>
+                <span>3cm-app</span>
+                <span>5cm</span>
+              </div>
+              <button class="btn" type="button">↑ Importer YAML</button>
+              <button class="btn" type="button">↓ Exporter YAML</button>
+              <button class="btn btn-primary" type="button">🖨 Télécharger PDF</button>
+            </div>
+          </div>
+
+          <div class="mock-a-body">
+            <div class="mock-a-canvas">
+              <!-- Rangée 1 -->
+              <div>
+                <div class="din-row-header">
+                  <span><strong>Rangée 1</strong> — 8 / 13 modules</span>
+                  <span>✂ Repères de coupe : Oui · 18 mm/module</span>
+                </div>
+                <div class="din-strip-wrap">
+                  <div class="din-row">
+                    <div class="din-mod w2">
+                      <div class="din-icon"><img src="../assets/icons/interrupteur-differentiel.png" alt="" /></div>
+                      <div class="din-label">Interrupteur différentiel</div>
+                      <div class="din-loc" style="background: var(--c-gris);">Type A<br/>40A 30mA</div>
+                    </div>
+                    <div class="din-mod selected">
+                      <div class="din-icon"><img src="../assets/icons/plaque-cuisson.png" alt="" /></div>
+                      <div class="din-label">Plaque de cuisson</div>
+                      <div class="din-loc" style="background: var(--c-rouge);">Cuisine</div>
+                    </div>
+                    <div class="din-mod">
+                      <div class="din-icon"><img src="../assets/icons/four.png" alt="" /></div>
+                      <div class="din-label">Four</div>
+                      <div class="din-loc" style="background: var(--c-rouge);">Cuisine</div>
+                    </div>
+                    <div class="din-mod">
+                      <div class="din-icon"><img src="../assets/icons/lave-vaisselle.png" alt="" /></div>
+                      <div class="din-label">Lave-vaisselle</div>
+                      <div class="din-loc" style="background: var(--c-bleu);">Cuisine</div>
+                    </div>
+                    <div class="din-mod">
+                      <div class="din-icon"><img src="../assets/icons/prise.png" alt="" /></div>
+                      <div class="din-label">Prise de courant</div>
+                      <div class="din-loc" style="background: var(--c-bleu);">Cuisine<br/>Cellier</div>
+                    </div>
+                    <div class="din-mod">
+                      <div class="din-icon"><img src="../assets/icons/eclairage.png" alt="" /></div>
+                      <div class="din-label">Éclairage</div>
+                      <div class="din-loc" style="background: var(--c-vert);">Séjour</div>
+                    </div>
+                    <div class="din-mod">
+                      <div class="din-icon"><img src="../assets/icons/vmc.png" alt="" /></div>
+                      <div class="din-label">VMC</div>
+                      <div class="din-loc" style="background: var(--c-bleuvert);">Combles</div>
+                    </div>
+                    <div class="din-add" title="Ajouter un module">+</div>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Rangée 2 -->
+              <div>
+                <div class="din-row-header">
+                  <span><strong>Rangée 2</strong> — 5 / 13 modules</span>
+                  <span style="color: var(--accent); cursor: pointer;">+ Ajouter une rangée</span>
+                </div>
+                <div class="din-strip-wrap">
+                  <div class="din-row">
+                    <div class="din-mod w2">
+                      <div class="din-icon"><img src="../assets/icons/interrupteur-differentiel.png" alt="" /></div>
+                      <div class="din-label">Interrupteur différentiel</div>
+                      <div class="din-loc" style="background: var(--c-gris);">Type AC<br/>63A 30mA</div>
+                    </div>
+                    <div class="din-mod">
+                      <div class="din-icon"><img src="../assets/icons/radiateur.png" alt="" /></div>
+                      <div class="din-label">Chauffage</div>
+                      <div class="din-loc" style="background: var(--c-orange);">Salon</div>
+                    </div>
+                    <div class="din-mod">
+                      <div class="din-icon"><img src="../assets/icons/chauffe-eau.png" alt="" /></div>
+                      <div class="din-label">Chauffe-eau</div>
+                      <div class="din-loc" style="background: var(--c-ocre);">Cellier</div>
+                    </div>
+                    <div class="din-mod">
+                      <div class="din-icon"><img src="../assets/icons/chargeur-voiture.png" alt="" /></div>
+                      <div class="din-label">Borne VE</div>
+                      <div class="din-loc" style="background: var(--c-violet);">Garage</div>
+                    </div>
+                    <div class="din-add">+</div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Inspecteur latéral -->
+            <aside class="mock-a-inspector">
+              <div class="insp-title">
+                <span>Module sélectionné (R1 · #2)</span>
+                <span style="font-weight: 500; color: var(--danger); font-size: 11.5px;">Supprimer</span>
+              </div>
+
+              <div class="field">
+                <label>Libellé</label>
+                <input type="text" value="Plaque de cuisson" readonly />
+              </div>
+
+              <div class="field">
+                <label>Emplacement (bandeau bas)</label>
+                <input type="text" value="Cuisine" readonly />
+              </div>
+
+              <div class="field">
+                <label>Icône (31 disponibles — auto-détectée)</label>
+                <div class="icon-grid">
+                  <div class="icon-cell active"><img src="../assets/icons/plaque-cuisson.png" alt="" /></div>
+                  <div class="icon-cell"><img src="../assets/icons/four.png" alt="" /></div>
+                  <div class="icon-cell"><img src="../assets/icons/prise.png" alt="" /></div>
+                  <div class="icon-cell"><img src="../assets/icons/eclairage.png" alt="" /></div>
+                  <div class="icon-cell"><img src="../assets/icons/radiateur.png" alt="" /></div>
+                  <div class="icon-cell"><img src="../assets/icons/lave-vaisselle.png" alt="" /></div>
+                </div>
+              </div>
+
+              <div class="field">
+                <label>Couleur</label>
+                <div class="swatches">
+                  <span class="swatch" style="background: var(--c-gris);" title="gris"></span>
+                  <span class="swatch" style="background: var(--c-bleu);" title="bleu"></span>
+                  <span class="swatch active" style="background: var(--c-rouge);" title="rouge"></span>
+                  <span class="swatch" style="background: var(--c-vert);" title="vert"></span>
+                  <span class="swatch" style="background: var(--c-orange);" title="orange"></span>
+                  <span class="swatch" style="background: var(--c-ocre);" title="ocre"></span>
+                  <span class="swatch" style="background: var(--c-violet);" title="violet"></span>
+                  <span class="swatch" style="background: var(--c-marron);" title="marron"></span>
+                  <span class="swatch" style="background: var(--c-bleuvert);" title="bleuvert"></span>
+                </div>
+              </div>
+
+              <div class="field">
+                <label>Largeur (modules DIN 18 mm)</label>
+                <div class="seg">
+                  <span class="active">1 mod.</span>
+                  <span>2 mod.</span>
+                  <span>3 mod.</span>
+                  <span>4 mod.</span>
+                </div>
+              </div>
+            </aside>
+          </div>
+
+          <!-- Tiroir YAML repliable -->
+          <div class="yaml-drawer" id="yaml-drawer-a">
+            <div class="yaml-drawer-bar" onclick="document.getElementById('yaml-drawer-a').classList.toggle('collapsed')">
+              <span><strong>&lt;/&gt; Code YAML (synchronisation bidirectionnelle)</strong> — cliquer pour replier/déplier</span>
+              <span style="color: #86efac;">✓ YAML valide · 2 rangées · 13 modules</span>
+            </div>
+            <div class="yaml-drawer-content"><span class="yk">title</span>: <span class="yv">Maison principale</span>
+<span class="yk">format</span>: <span class="yv">3cm</span>
+<span class="yk">modules_per_row</span>: <span class="yv">13</span>
+<span class="yk">rows</span>:
+  - - <span class="yk">label</span>: <span class="yv">Interrupteur différentiel</span>
+      <span class="yk">location</span>: <span class="yv">"Type A\n40A 30mA"</span>
+      <span class="yk">size</span>: <span class="yv">2</span>
+    - <span class="yk">label</span>: <span class="yv">Plaque de cuisson</span>   <span class="ym"># ← module sélectionné</span>
+      <span class="yk">location</span>: <span class="yv">Cuisine</span>
+      <span class="yk">color</span>: <span class="yv">rouge</span></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- APPROCHE B -->
+      <div class="mockup-panel" id="mock-b">
+        <div class="mockup-caption">
+          <p>
+            <strong>Approche B :</strong> Écran partagé permanent YAML à gauche / aperçu interactif à droite.
+            Très rapide pour ceux qui préfèrent éditer le YAML au clavier, tout en permettant de cliquer un module
+            à droite pour localiser sa ligne ou ajuster sa couleur.
+          </p>
+        </div>
+
+        <div class="browser-frame">
+          <div class="browser-chrome">
+            <div class="browser-dots"><span></span><span></span><span></span></div>
+            <div class="browser-url">https://tableaufacile.fr/</div>
+          </div>
+
+          <div class="app-topbar">
+            <div class="app-topbar-left">
+              <span class="app-logo">⚡ TableauFacile</span>
+              <span class="mock-select">📁 Tableau 1.8cm ▾</span>
+              <span class="save-dot">Sauvegardé localement</span>
+            </div>
+            <div class="app-topbar-right">
+              <button class="btn" type="button">Modèles ▾</button>
+              <button class="btn" type="button">Importer .yaml</button>
+              <button class="btn" type="button">Exporter .yaml</button>
+              <button class="btn btn-primary" type="button">Télécharger PDF</button>
+            </div>
+          </div>
+
+          <div class="mock-b-body">
+            <div class="mock-b-editor">
+              <div class="mock-b-editor-head">
+                <span>panel.yaml</span>
+                <span>+ Insérer module · Copier</span>
+              </div>
+              <div class="mock-b-code"><span class="yk">format</span>: <span class="yv">1.8cm</span>
+<span class="yk">modules_per_row</span>: <span class="yv">13</span>
+<span class="yk">rows</span>:
+  - - <span class="yk">icon</span>: <span class="yv">interrupteur-differentiel</span>
+      <span class="yk">label</span>: <span class="yv">Inter. diff. A</span>
+      <span class="yk">size</span>: <span class="yv">2</span>
+<span class="hl-line">    - <span class="yk">icon</span>: <span class="yv">prise</span>
+      <span class="yk">label</span>: <span class="yv">Prises Cuisine</span>
+      <span class="yk">color</span>: <span class="yv">bleu</span></span>
+    - <span class="yk">icon</span>: <span class="yv">eclairage</span>
+      <span class="yk">label</span>: <span class="yv">Lum. Salon</span>
+      <span class="yk">color</span>: <span class="yv">vert</span>
+    - <span class="yk">icon</span>: <span class="yv">radiateur</span>
+      <span class="yk">label</span>: <span class="yv">Chauff. Ch1</span>
+      <span class="yk">color</span>: <span class="yv">orange</span></div>
+              <div class="mock-b-status">✓ Aucune erreur — 1 rangée, format 1.8cm (18 mm de haut)</div>
+            </div>
+
+            <div class="mock-b-preview">
+              <div class="din-row-header">
+                <span><strong>Aperçu en direct (format 1.8cm)</strong></span>
+                <span>Cliquer un module surligne sa ligne YAML</span>
+              </div>
+              <div class="din-strip-wrap">
+                <div class="din-row compact">
+                  <div class="din-mod w2">
+                    <div class="din-icon"><img src="../assets/icons/interrupteur-differentiel.png" alt="" /></div>
+                    <div class="din-label">Inter. diff. A</div>
+                  </div>
+                  <div class="din-mod selected">
+                    <div class="din-icon"><img src="../assets/icons/prise.png" alt="" /></div>
+                    <div class="din-label colored" style="background: var(--c-bleu);">Prises Cuisine</div>
+                  </div>
+                  <div class="din-mod">
+                    <div class="din-icon"><img src="../assets/icons/eclairage.png" alt="" /></div>
+                    <div class="din-label colored" style="background: var(--c-vert);">Lum. Salon</div>
+                  </div>
+                  <div class="din-mod">
+                    <div class="din-icon"><img src="../assets/icons/radiateur.png" alt="" /></div>
+                    <div class="din-label colored" style="background: var(--c-orange);">Chauff. Ch1</div>
+                  </div>
+                  <div class="din-add">+</div>
+                </div>
+              </div>
+              <div style="font-size: 12px; color: var(--text-muted); background: #fff; border: 1px solid var(--border); border-radius: 8px; padding: 10px 12px;">
+                💡 <strong>Astuce :</strong> Dans ce mode, le format <code>1.8cm</code> applique la couleur sur le
+                bandeau de libellé (texte blanc gras) et affiche un avertissement si un champ <code>location</code> est présent.
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- APPROCHE C -->
+      <div class="mockup-panel" id="mock-c">
+        <div class="mockup-caption">
+          <p>
+            <strong>Approche C :</strong> Interface ultra-épurée sans panneau latéral. Trois onglets en haut
+            (<em>Éditeur visuel</em>, <em>Code YAML</em>, <em>Aperçu PDF</em>) et édition de chaque module via une
+            bulle contextuelle (Popover API native) ancrée directement sous le module cliqué.
+          </p>
+        </div>
+
+        <div class="browser-frame">
+          <div class="browser-chrome">
+            <div class="browser-dots"><span></span><span></span><span></span></div>
+            <div class="browser-url">https://tableaufacile.fr/</div>
+          </div>
+
+          <div class="app-topbar">
+            <div class="app-topbar-left">
+              <span class="app-logo">⚡ TableauFacile</span>
+              <span class="mock-select">📁 Maison principale ▾</span>
+            </div>
+            <div class="seg">
+              <span class="active">Éditeur visuel</span>
+              <span>Code YAML</span>
+              <span>Aperçu PDF</span>
+            </div>
+            <div class="app-topbar-right">
+              <button class="btn" type="button">YAML ▾</button>
+              <button class="btn btn-primary" type="button">Télécharger PDF</button>
+            </div>
+          </div>
+
+          <div class="mock-c-body">
+            <div class="din-row-header">
+              <span><strong>Rangée 1</strong> — Format 3cm · 13 modules</span>
+              <span>Glisser-déposer pour réordonner</span>
+            </div>
+            <div class="din-strip-wrap">
+              <div class="din-row">
+                <div class="din-mod w2">
+                  <div class="din-icon"><img src="../assets/icons/interrupteur-differentiel.png" alt="" /></div>
+                  <div class="din-label">Interrupteur différentiel</div>
+                  <div class="din-loc" style="background: var(--c-gris);">Type A 30mA</div>
+                </div>
+                <div class="din-mod selected">
+                  <div class="din-icon"><img src="../assets/icons/prise.png" alt="" /></div>
+                  <div class="din-label">Prise de courant</div>
+                  <div class="din-loc" style="background: var(--c-bleu);">Cuisine</div>
+                </div>
+                <div class="din-mod">
+                  <div class="din-icon"><img src="../assets/icons/eclairage.png" alt="" /></div>
+                  <div class="din-label">Éclairage</div>
+                  <div class="din-loc" style="background: var(--c-vert);">Salon</div>
+                </div>
+                <div class="din-mod">
+                  <div class="din-icon"><img src="../assets/icons/volets.png" alt="" /></div>
+                  <div class="din-label">Volets</div>
+                  <div class="din-loc" style="background: var(--c-violet);">Étage</div>
+                </div>
+                <div class="din-add">+</div>
+              </div>
+            </div>
+
+            <!-- Popover ancré -->
+            <div class="popover-mock">
+              <div style="display:flex; justify-content:space-between; font-weight:700; margin-bottom:8px;">
+                <span>Éditer le module</span>
+                <span style="color: var(--text-muted);">✕</span>
+              </div>
+              <div style="display:grid; gap:8px;">
+                <div class="field"><label>Libellé</label><input type="text" value="Prise de courant" readonly /></div>
+                <div class="field"><label>Emplacement</label><input type="text" value="Cuisine" readonly /></div>
+                <div class="swatches">
+                  <span class="swatch" style="background: var(--c-gris);"></span>
+                  <span class="swatch active" style="background: var(--c-bleu);"></span>
+                  <span class="swatch" style="background: var(--c-rouge);"></span>
+                  <span class="swatch" style="background: var(--c-vert);"></span>
+                  <span class="swatch" style="background: var(--c-orange);"></span>
+                  <span class="swatch" style="background: var(--c-violet);"></span>
+                </div>
+                <div style="display:flex; justify-content:space-between; margin-top:4px;">
+                  <button class="btn" type="button">Changer l'icône…</button>
+                  <button class="btn" type="button" style="color: var(--danger);">Supprimer</button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Tableau comparatif des 3 approches -->
+      <div class="table-wrap" style="margin-top: 20px;">
+        <table>
+          <thead>
+            <tr>
+              <th>Approche</th>
+              <th>Points forts</th>
+              <th>Limites</th>
+              <th>Idéale pour</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>A. Workbench + Inspecteur + Tiroir YAML</strong><br/><span class="badge badge-rec">Recommandée</span></td>
+              <td>Édition visuelle fluide sans masquer le tableau ; YAML accessible en 1 clic en bas ; très familier (Figma/draw.io).</td>
+              <td>Demande un peu plus de largeur sur petits écrans (l'inspecteur passe en tiroir sur mobile).</td>
+              <td>Usage principal visuel + contrôle YAML ponctuel.</td>
+            </tr>
+            <tr>
+              <td><strong>B. Écran partagé 50/50</strong></td>
+              <td>Feedback YAML instantané, zéro changement de contexte pour les habitués du CLI.</td>
+              <td>Un bandeau de 13 modules est large (scroll horizontal plus fréquent à droite) ; moins accessible aux débutants.</td>
+              <td>Utilisateurs techniques qui rédigent surtout du YAML.</td>
+            </tr>
+            <tr>
+              <td><strong>C. Pleine largeur + Popover + Onglets</strong></td>
+              <td>Les 13 modules tiennent entièrement à l'écran ; très propre sur tablette/laptop 13".</td>
+              <td>Le popover peut masquer la rangée du dessous ; pas de vue simultanée YAML + aperçu.</td>
+              <td>Simplicité maximale et écrans compacts.</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- ================================================================ -->
+    <!-- 2. YAML & LOCALSTORAGE                                           -->
+    <!-- ================================================================ -->
+    <section id="yaml-storage">
+      <h2>2. Synchronisation YAML &amp; Persistance <code>localStorage</code></h2>
+      <p class="section-lead">
+        Le YAML reste un format de première classe : tout tableau est importable, éditable, exportable et
+        100 % compatible avec le CLI <code>etiquettes</code>.
+      </p>
+
+      <div class="grid-2">
+        <div class="card recommended">
+          <span class="badge badge-rec">Sync YAML — Option 1 (Recommandée)</span>
+          <h3>État typé <code>Panel</code> comme source de vérité</h3>
+          <ul class="clean">
+            <li>L'éditeur visuel modifie directement l'objet <code>Panel</code> (typé, validé) et régénère un YAML propre via <code>yaml.stringify()</code>.</li>
+            <li>L'éditeur YAML conserve un buffer texte local : à chaque frappe (debounce ~250 ms), il appelle <code>parseYaml()</code>.</li>
+            <li>Si le YAML est valide → l'aperçu visuel et <code>localStorage</code> sont mis à jour.</li>
+            <li>Si le YAML contient une erreur → les messages exacts de <code>PanelError</code> s'affichent inline sans casser ni écraser le tableau visuel.</li>
+          </ul>
+        </div>
+
+        <div class="card">
+          <span class="badge badge-alt">Sync YAML — Option 2</span>
+          <h3>AST YAML (<code>yaml.parseDocument</code>) comme source de vérité</h3>
+          <ul class="clean">
+            <li>Conserve les commentaires <code># ...</code> et l'ordre exact des clés lors d'une modification visuelle.</li>
+            <li>Plus complexe à maintenir (patch ciblé des nœuds AST lors d'un drag-and-drop ou ajout/suppression de rangée).</li>
+            <li>Utile surtout si les utilisateurs annotent beaucoup leurs fichiers YAML à la main.</li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="card" style="margin-top: 18px;">
+        <h3>Modèle de stockage <code>localStorage</code> &amp; Import / Export</h3>
+        <div class="grid-2" style="margin-top: 10px;">
+          <div>
+            <strong>Clés versionnées dans <code>localStorage</code> :</strong>
+            <ul class="clean">
+              <li><code>tableaufacile:v1:index</code> — liste des tableaux sauvegardés (<code>id</code>, <code>name</code>, <code>updatedAt</code>, <code>format</code>, <code>rowCount</code>).</li>
+              <li><code>tableaufacile:v1:panel:&lt;id&gt;</code> — contenu YAML brut (ou JSON + YAML) de chaque tableau. Stocker du YAML garantit une compatibilité pérenne.</li>
+              <li><code>tableaufacile:v1:activeId</code> — dernier tableau ouvert.</li>
+              <li><strong>Premier lancement :</strong> pré-charge les 2 exemples (<code>sample.yaml</code> et <code>sample-1.8cm.yaml</code>) comme modèles prêts à dupliquer.</li>
+              <li><strong>Auto-save :</strong> debounce 300 ms + indicateur visuel <em>« Enregistré »</em> + gestion propre de <code>QuotaExceededError</code>.</li>
+            </ul>
+          </div>
+          <div>
+            <strong>Flux Import / Export :</strong>
+            <ul class="clean">
+              <li><strong>Importer :</strong> bouton <em>Importer YAML</em> (<code>&lt;input type="file" accept=".yaml,.yml"&gt;</code>) + glisser-déposer d'un fichier <code>.yaml</code> n'importe où sur la fenêtre.</li>
+              <li><strong>Exporter YAML :</strong> téléchargement direct <code>&lt;nom-du-tableau&gt;.yaml</code> + bouton <em>Copier le YAML</em>.</li>
+              <li><strong>Exporter PDF :</strong> génération 100 % locale via <code>renderPdf()</code> et téléchargement <code>&lt;nom-du-tableau&gt;.pdf</code> (avec rappel <em>« Imprimer à 100 % / Taille réelle »</em>).</li>
+              <li><strong>Gestion multi-tableaux :</strong> créer, renommer, dupliquer, supprimer (avec confirmation).</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================================================================ -->
+    <!-- 3. STACK COMPARISON                                              -->
+    <!-- ================================================================ -->
+    <section id="stack">
+      <h2>3. Comparaison des stacks Frontend</h2>
+      <p class="section-lead">
+        Le site étant 100 % statique (Cloudflare Pages ou GitHub Pages), Vite est le bundler naturel dans tous les cas.
+        Voici trois options pour la couche UI :
+      </p>
+
+      <div class="grid-3">
+        <div class="card recommended">
+          <span class="badge badge-rec">Option 1 — Recommandée</span>
+          <h3>React 19 + Vite + Tailwind CSS</h3>
+          <ul class="clean">
+            <li><strong>Écosystème :</strong> <code>@dnd-kit</code> pour le glisser-déposer de modules/rangées, composants accessibles éprouvés.</li>
+            <li><strong>Productivité :</strong> idéal pour la synchro d'état complexe (visuel + inspecteur + tiroir YAML + undo/redo).</li>
+            <li><strong>Bundle :</strong> ~55–65 Ko gzippé (+ <code>pdf-lib</code> chargé en lazy import au moment du PDF).</li>
+            <li><strong>Maintenabilité :</strong> standard universel, facile à reprendre.</li>
+          </ul>
+        </div>
+
+        <div class="card">
+          <span class="badge badge-alt">Option 2</span>
+          <h3>Svelte 5 + Vite + Tailwind CSS</h3>
+          <ul class="clean">
+            <li><strong>Réactivité :</strong> runes (<code>$state</code>, <code>$derived</code>) très fluides pour un éditeur interactif.</li>
+            <li><strong>Bundle :</strong> ~15–25 Ko gzippé, démarrage quasi instantané.</li>
+            <li><strong>Code :</strong> moins de boilerplate que React.</li>
+            <li><strong>Arbitrage :</strong> écosystème DnD légèrement plus petit que React.</li>
+          </ul>
+        </div>
+
+        <div class="card">
+          <span class="badge badge-alt">Option 3</span>
+          <h3>Vanilla TypeScript + Vite</h3>
+          <ul class="clean">
+            <li><strong>Dépendances :</strong> zéro framework (uniquement <code>pdf-lib</code> et <code>yaml</code>).</li>
+            <li><strong>APIs natives :</strong> <code>&lt;dialog&gt;</code>, Popover API, HTML5 Drag &amp; Drop.</li>
+            <li><strong>Bundle :</strong> minimal (~5 Ko pour l'UI).</li>
+            <li><strong>Arbitrage :</strong> mise à jour manuelle du DOM plus verbeuse dès qu'on ajoute undo/redo, inspecteur et réordonnancement.</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================================================================ -->
+    <!-- 4. ARCHITECTURE & REUSE                                          -->
+    <!-- ================================================================ -->
+    <section id="architecture">
+      <h2>4. Architecture &amp; Réutilisation du moteur TypeScript</h2>
+      <p class="section-lead">
+        Le refactor TypeScript déjà effectué sépare strictement le cœur pur (browser-safe) des utilitaires Node.js.
+        L'application web importe exactement le même moteur que le CLI.
+      </p>
+
+      <div class="flow-diagram">
+        <div class="flow-box">
+          <strong>UI Web (<code>web/</code>)</strong>
+          <span>Éditeur visuel + YAML + localStorage</span>
+        </div>
+        <span class="flow-arrow">→</span>
+        <div class="flow-box core">
+          <strong>Cœur partagé (<code>src/</code>)</strong>
+          <span><code>icons.ts</code> · <code>panel.ts</code> · <code>render.ts</code></span>
+        </div>
+        <span class="flow-arrow">←</span>
+        <div class="flow-box">
+          <strong>CLI Node (<code>src/cli.ts</code>)</strong>
+          <span><code>node.ts</code> · fichiers locaux</span>
+        </div>
+      </div>
+
+      <div class="grid-2">
+        <div class="card">
+          <h3>Chargement des 31 icônes côté navigateur</h3>
+          <ul class="clean">
+            <li>Les 31 PNG restent dans <code>assets/icons/</code> (source unique de vérité).</li>
+            <li>En mode web, un <code>createBrowserIconLoader()</code> charge les icônes via <code>fetch()</code> (avec cache mémoire <code>Map&lt;IconName, Uint8Array&gt;</code>) — zéro duplication des images.</li>
+            <li>Vite copie <code>assets/icons/</code> dans <code>dist/icons/</code> au build statique (ou via <code>import.meta.glob</code>).</li>
+          </ul>
+        </div>
+
+        <div class="card">
+          <h3>Performances &amp; rendu PDF à la demande</h3>
+          <ul class="clean">
+            <li><strong>Édition temps réel :</strong> l'aperçu interactif est rendu en HTML/CSS (60 fps instantané à chaque frappe).</li>
+            <li><strong>Génération PDF :</strong> <code>pdf-lib</code> est importé dynamiquement (<code>import()</code>) uniquement lors du clic sur <em>Télécharger PDF</em> ou <em>Aperçu PDF</em> → chargement initial très léger.</li>
+            <li><strong>Déploiement :</strong> build statique (<code>npm run build:web</code>) déployé automatiquement via GitHub Actions sur Cloudflare Pages ou GitHub Pages.</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================================================================ -->
+    <!-- 5. ROADMAP                                                       -->
+    <!-- ================================================================ -->
+    <section id="roadmap">
+      <h2>5. Feuille de route par étapes</h2>
+      <p class="section-lead">
+        Découpage incrémental permettant d'avoir un outil utilisable dès la fin de la phase 1.
+      </p>
+
+      <div class="roadmap">
+        <div class="phase">
+          <div class="phase-num">Phase 1</div>
+          <h3>Socle &amp; Persistance</h3>
+          <ul class="clean">
+            <li>Setup Vite + stack choisie dans <code>web/</code></li>
+            <li>Store <code>localStorage</code> multi-tableaux</li>
+            <li>Import / Export <code>.yaml</code> + modèles</li>
+            <li>Bouton <em>Télécharger PDF</em> branché sur <code>renderPdf()</code></li>
+          </ul>
+        </div>
+
+        <div class="phase">
+          <div class="phase-num">Phase 2</div>
+          <h3>Éditeur visuel DIN</h3>
+          <ul class="clean">
+            <li>Rendu fidèle des 4 formats (<code>1.8cm</code>, <code>3cm</code>, <code>3cm-app</code>, <code>5cm</code>)</li>
+            <li>Ajout/suppression de modules &amp; rangées</li>
+            <li>Sélecteur d'icônes (31 + recherche) &amp; palette couleurs</li>
+            <li>Glisser-déposer pour réordonner</li>
+          </ul>
+        </div>
+
+        <div class="phase">
+          <div class="phase-num">Phase 3</div>
+          <h3>Synchro YAML &amp; Ergonomie</h3>
+          <ul class="clean">
+            <li>Éditeur YAML bidirectionnel avec erreurs <code>PanelError</code> inline</li>
+            <li>Avertissements (ex: <code>location</code> ignoré en <code>1.8cm</code>)</li>
+            <li>Annuler / Rétablir (Undo / Redo)</li>
+            <li>Raccourcis clavier (Suppr, Dupliquer, ⌘S)</li>
+          </ul>
+        </div>
+
+        <div class="phase">
+          <div class="phase-num">Phase 4</div>
+          <h3>Finition &amp; Déploiement</h3>
+          <ul class="clean">
+            <li>Modale d'aperçu PDF exact + guide d'impression 100 %</li>
+            <li>Adaptation mobile / tablette</li>
+            <li>Tests E2E / unitaires du store</li>
+            <li>Déploiement Cloudflare Pages / GitHub Pages</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================================================================ -->
+    <!-- 6. DECISIONS                                                     -->
+    <!-- ================================================================ -->
+    <section id="decisions">
+      <div class="decisions">
+        <h2>6. Décisions à valider avant de coder</h2>
+        <p style="margin: 4px 0 0; font-size: 14px; color: var(--text-muted);">
+          Dites-moi vos préférences sur ces 3 points et je lance l'implémentation :
+        </p>
+        <ol>
+          <li><strong>Approche d'interface :</strong> Approche A (Workbench + Inspecteur + Tiroir YAML — <em>recommandée</em>), B (Split 50/50), ou C (Pleine largeur + Popover + Onglets) ?</li>
+          <li><strong>Stack frontend :</strong> React + Vite + Tailwind (<em>recommandée</em>), Svelte 5 + Vite + Tailwind, ou Vanilla TS + Vite ?</li>
+          <li><strong>Synchronisation YAML :</strong> État typé + régénération YAML propre (<em>recommandée</em>), ou préservation des commentaires via AST ?</li>
+        </ol>
+      </div>
+    </section>
+
+  </main>
+
+  <script>
+    const tabs = document.querySelectorAll('.tab-btn');
+    const panels = document.querySelectorAll('.mockup-panel');
+    tabs.forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const target = btn.dataset.tab;
+        tabs.forEach((b) => b.setAttribute('aria-selected', String(b === btn)));
+        panels.forEach((p) => p.classList.toggle('active', p.id === target));
+      });
+    });
+  </script>
+</body>
+</html>

@@ -1,0 +1,793 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>TableauFacile — Propositions de visibilité du panneau YAML</title>
+  <style>
+    :root {
+      --bg: #f4f6f9;
+      --surface: #ffffff;
+      --border: #dfe3ea;
+      --border-strong: #c5ccd8;
+      --text: #18202c;
+      --text-muted: #5a6578;
+      --accent: #186b9c;
+      --accent-soft: #e6f2f9;
+      --success: #2f8125;
+      --code-bg: #1b2130;
+      --code-bar: #141925;
+      --radius: 10px;
+      --shadow: 0 8px 26px rgba(16, 24, 40, 0.09);
+      --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+      --font-mono: ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, monospace;
+    }
+
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: var(--font-sans);
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+    }
+
+    .container {
+      max-width: 1180px;
+      margin: 0 auto;
+      padding: 28px 24px 72px;
+    }
+
+    header {
+      margin-bottom: 28px;
+    }
+    header h1 {
+      margin: 0 0 6px;
+      font-size: 25px;
+      letter-spacing: -0.02em;
+    }
+    header p {
+      margin: 0;
+      color: var(--text-muted);
+      font-size: 14.5px;
+      max-width: 780px;
+    }
+
+    .proposal {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 22px 24px;
+      margin-bottom: 28px;
+      box-shadow: var(--shadow);
+    }
+    .proposal.recommended {
+      border: 2px solid var(--accent);
+    }
+    .proposal-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 12px;
+      margin-bottom: 14px;
+      flex-wrap: wrap;
+    }
+    .proposal-head h2 {
+      margin: 0 0 4px;
+      font-size: 18px;
+    }
+    .proposal-head p {
+      margin: 0;
+      color: var(--text-muted);
+      font-size: 13.5px;
+    }
+    .badge {
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      padding: 3px 9px;
+      border-radius: 999px;
+      white-space: nowrap;
+    }
+    .badge-rec { background: var(--accent-soft); color: var(--accent); }
+    .badge-alt { background: #eef1f5; color: var(--text-muted); }
+
+    /* Mockup window */
+    .frame {
+      border: 1px solid var(--border-strong);
+      border-radius: 10px;
+      overflow: hidden;
+      background: #f1f5f9;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .topbar {
+      background: #fff;
+      border-bottom: 1px solid var(--border);
+      padding: 8px 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+      font-size: 12px;
+    }
+    .topbar-group {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      flex-wrap: wrap;
+    }
+    .logo { font-weight: 800; color: var(--accent); font-size: 13.5px; }
+    .pill-select {
+      background: #f8fafc;
+      border: 1px solid var(--border-strong);
+      border-radius: 6px;
+      padding: 4px 9px;
+      font-weight: 600;
+    }
+    .btn {
+      border: 1px solid var(--border-strong);
+      background: #fff;
+      color: var(--text);
+      border-radius: 6px;
+      padding: 4px 9px;
+      font-size: 11.5px;
+      font-weight: 600;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
+    .btn-primary {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #fff;
+    }
+    .btn-yaml {
+      background: #1b2130;
+      border-color: #1b2130;
+      color: #fff;
+      box-shadow: 0 0 0 2px rgba(24, 107, 156, 0.25);
+    }
+    .dot-ok {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: #4ade80;
+      display: inline-block;
+    }
+
+    .seg {
+      display: inline-flex;
+      background: #eef2f6;
+      border: 1px solid var(--border);
+      border-radius: 7px;
+      padding: 2px;
+      gap: 2px;
+    }
+    .seg span {
+      padding: 4px 10px;
+      border-radius: 5px;
+      font-size: 11.5px;
+      font-weight: 600;
+      color: var(--text-muted);
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
+    .seg span.active {
+      background: #fff;
+      color: var(--text);
+      box-shadow: 0 1px 2px rgba(0,0,0,0.08);
+    }
+    .seg span.highlight {
+      color: var(--accent);
+      background: var(--accent-soft);
+    }
+
+    /* Main workbench area */
+    .body-grid {
+      display: grid;
+      grid-template-columns: 1fr 240px;
+      min-height: 195px;
+    }
+    .body-full {
+      min-height: 195px;
+      padding: 16px;
+    }
+    .canvas {
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      overflow-x: auto;
+    }
+    .inspector {
+      background: #fff;
+      border-left: 1px solid var(--border);
+      padding: 12px;
+      font-size: 11.5px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .inspector-tabs {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      border-bottom: 1px solid var(--border);
+      margin: -12px -12px 6px;
+      background: #f8fafc;
+    }
+    .inspector-tab {
+      padding: 9px 8px;
+      text-align: center;
+      font-weight: 700;
+      font-size: 12px;
+      color: var(--text-muted);
+      border-bottom: 2px solid transparent;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+    }
+    .inspector-tab.active {
+      color: var(--accent);
+      background: #fff;
+      border-bottom-color: var(--accent);
+    }
+    .inspector-tab.yaml-tab {
+      color: #0f172a;
+      background: #eef6fb;
+    }
+
+    /* Mini DIN strip */
+    .strip {
+      background: #fff;
+      border: 1px dashed #94a3b8;
+      border-radius: 6px;
+      padding: 8px;
+      width: fit-content;
+    }
+    .din-row {
+      display: flex;
+      border-top: 1px solid #1e293b;
+    }
+    .mod {
+      width: 58px;
+      display: flex;
+      flex-direction: column;
+      text-align: center;
+    }
+    .mod.w2 { width: 116px; }
+    .mod.sel { outline: 2px solid var(--accent); outline-offset: 1px; z-index: 2; }
+    .mod-ic {
+      height: 30px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .mod-ic img { width: 20px; height: 20px; object-fit: contain; }
+    .mod-lbl {
+      height: 22px;
+      font-size: 8.5px;
+      line-height: 1.1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 0 2px;
+      font-weight: 500;
+    }
+    .mod-loc {
+      height: 32px;
+      font-size: 9px;
+      font-weight: 700;
+      color: #fff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border-right: 1px solid rgba(255,255,255,0.8);
+    }
+
+    .mini-field {
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      border-radius: 5px;
+      padding: 5px 8px;
+      color: var(--text);
+    }
+
+    /* Proposal 1 bottom handle bar */
+    .handle-bar {
+      background: #fff;
+      border-top: 2px solid var(--accent);
+      padding: 8px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    .handle-cta {
+      background: var(--accent-soft);
+      border: 1px solid #9cc7e0;
+      color: var(--accent);
+      font-weight: 700;
+      font-size: 12px;
+      padding: 5px 14px;
+      border-radius: 999px;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .handle-meta {
+      font-size: 11.5px;
+      color: var(--text-muted);
+      font-family: var(--font-mono);
+    }
+
+    /* Proposal 4 peek drawer */
+    .peek-drawer {
+      background: var(--code-bg);
+      color: #e2e8f0;
+      border-top: 2px solid #38bdf8;
+      position: relative;
+    }
+    .peek-header {
+      background: var(--code-bar);
+      padding: 6px 14px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 11.5px;
+    }
+    .peek-code {
+      padding: 8px 14px 12px;
+      font-family: var(--font-mono);
+      font-size: 11.5px;
+      line-height: 1.5;
+      white-space: pre;
+      max-height: 76px;
+      overflow: hidden;
+      position: relative;
+    }
+    .peek-fade {
+      position: absolute;
+      inset: auto 0 0 0;
+      height: 44px;
+      background: linear-gradient(to bottom, rgba(27,33,48,0), rgba(27,33,48,0.96) 72%);
+      display: flex;
+      align-items: flex-end;
+      justify-content: center;
+      padding-bottom: 7px;
+    }
+    .peek-btn {
+      background: #186b9c;
+      color: #fff;
+      font-family: var(--font-sans);
+      font-size: 11.5px;
+      font-weight: 700;
+      padding: 4px 14px;
+      border-radius: 999px;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.35);
+    }
+    .yk { color: #7dd3fc; }
+    .yv { color: #fde68a; }
+
+    /* Callout badge for what's highlighted */
+    .highlight-ring {
+      outline: 2px dashed #f59e0b;
+      outline-offset: 2px;
+    }
+
+    /* Comparison table */
+    .table-wrap {
+      background: #fff;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      overflow-x: auto;
+      box-shadow: var(--shadow);
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13.5px;
+    }
+    th, td {
+      text-align: left;
+      padding: 12px 14px;
+      border-bottom: 1px solid var(--border);
+      vertical-align: top;
+    }
+    th {
+      background: #f1f5f9;
+      font-size: 12px;
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+      color: var(--text-muted);
+    }
+    tr:last-child td { border-bottom: none; }
+
+    .pros-cons {
+      display: flex;
+      gap: 18px;
+      margin-top: 12px;
+      font-size: 13px;
+      flex-wrap: wrap;
+    }
+    .pros { color: #166534; }
+    .cons { color: #9a3412; }
+  </style>
+</head>
+<body>
+  <main class="container">
+    <header>
+      <h1>Améliorer la visibilité du panneau YAML fermé</h1>
+      <p>
+        Actuellement, lorsqu'il est replié, le tiroir YAML se résume à une fine barre sombre collée en bas de l'écran,
+        facile à manquer. Voici <strong>4 propositions concrètes</strong> pour rendre l'accès au YAML évident dès le premier coup d'œil.
+      </p>
+    </header>
+
+    <!-- ================================================================ -->
+    <!-- PROPOSITION 1                                                    -->
+    <!-- ================================================================ -->
+    <section class="proposal recommended">
+      <div class="proposal-head">
+        <div>
+          <h2>Proposition 1 : Bouton « &lt;/&gt; YAML » dans la barre du haut + Poignée claire en bas</h2>
+          <p>
+            Double point d'entrée : un bouton contrasté <code>&lt;/&gt; YAML</code> toujours visible dans la barre d'outils
+            <strong>et</strong> une barre inférieure blanche avec bordure bleue et pilule <em>« ▲ Afficher le code YAML »</em>.
+          </p>
+        </div>
+        <span class="badge badge-rec">Recommandée</span>
+      </div>
+
+      <div class="frame">
+        <div class="topbar">
+          <div class="topbar-group">
+            <span class="logo">⚡ TableauFacile</span>
+            <span class="pill-select">Exemple complet (3cm) ▾</span>
+          </div>
+          <div class="topbar-group">
+            <span class="btn btn-yaml highlight-ring">&lt;/&gt; YAML <span class="dot-ok"></span></span>
+            <span class="btn">↑ Importer</span>
+            <span class="btn">↓ Exporter</span>
+            <span class="btn btn-primary">🖨 Télécharger PDF</span>
+          </div>
+        </div>
+
+        <div class="body-grid">
+          <div class="canvas">
+            <div style="font-size:11.5px; color:var(--text-muted); font-weight:600;">Rangée 1 — 13 modules</div>
+            <div class="strip">
+              <div class="din-row">
+                <div class="mod w2">
+                  <div class="mod-ic"><img src="../assets/icons/interrupteur-differentiel.png" alt="" /></div>
+                  <div class="mod-lbl">Inter. diff.</div>
+                  <div class="mod-loc" style="background:#666666;">Type A</div>
+                </div>
+                <div class="mod sel">
+                  <div class="mod-ic"><img src="../assets/icons/plaque-cuisson.png" alt="" /></div>
+                  <div class="mod-lbl">Plaque</div>
+                  <div class="mod-loc" style="background:#cc0000;">Cuisine</div>
+                </div>
+                <div class="mod">
+                  <div class="mod-ic"><img src="../assets/icons/four.png" alt="" /></div>
+                  <div class="mod-lbl">Four</div>
+                  <div class="mod-loc" style="background:#cc0000;">Cuisine</div>
+                </div>
+                <div class="mod">
+                  <div class="mod-ic"><img src="../assets/icons/prise.png" alt="" /></div>
+                  <div class="mod-lbl">Prises</div>
+                  <div class="mod-loc" style="background:#186b9c;">Cuisine</div>
+                </div>
+                <div class="mod">
+                  <div class="mod-ic"><img src="../assets/icons/eclairage.png" alt="" /></div>
+                  <div class="mod-lbl">Éclairage</div>
+                  <div class="mod-loc" style="background:#2f8125;">Salon</div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="inspector">
+            <strong>Module R1 · #2</strong>
+            <div class="mini-field">Plaque de cuisson</div>
+            <div class="mini-field">Cuisine</div>
+          </div>
+        </div>
+
+        <div class="handle-bar highlight-ring">
+          <span class="handle-meta">format: 3cm · 4 rangées · 48 modules</span>
+          <span class="handle-cta">▲ Afficher le code YAML</span>
+          <span style="font-size:11.5px; color:#2f8125; font-weight:600;">✓ YAML valide</span>
+        </div>
+      </div>
+
+      <div class="pros-cons">
+        <span class="pros">✓ Impossible à manquer (haut + bas)</span>
+        <span class="pros">✓ Conserve 100 % de la surface pour le tableau visuel</span>
+        <span class="cons">△ Garde un tiroir en bas (moins adapté si on veut coder longtemps en YAML)</span>
+      </div>
+    </section>
+
+    <!-- ================================================================ -->
+    <!-- PROPOSITION 2                                                    -->
+    <!-- ================================================================ -->
+    <section class="proposal">
+      <div class="proposal-head">
+        <div>
+          <h2>Proposition 2 : Sélecteur de vue en haut (Visuel | YAML | Partagé)</h2>
+          <p>
+            Remplace le tiroir repliable par un contrôle segmenté bien visible dans la barre supérieure permettant de basculer
+            entre <strong>Éditeur visuel</strong>, <strong>Code YAML plein écran</strong> ou <strong>Vue partagée</strong>.
+          </p>
+        </div>
+        <span class="badge badge-alt">Option B</span>
+      </div>
+
+      <div class="frame">
+        <div class="topbar">
+          <div class="topbar-group">
+            <span class="logo">⚡ TableauFacile</span>
+            <span class="pill-select">Exemple complet ▾</span>
+          </div>
+
+          <div class="seg highlight-ring">
+            <span class="active">Éditeur visuel</span>
+            <span class="highlight">&lt;/&gt; Code YAML <span class="dot-ok"></span></span>
+            <span>◫ Partagé</span>
+          </div>
+
+          <div class="topbar-group">
+            <span class="btn">YAML ▾</span>
+            <span class="btn btn-primary">🖨 PDF</span>
+          </div>
+        </div>
+
+        <div class="body-grid">
+          <div class="canvas">
+            <div style="font-size:11.5px; color:var(--text-muted); font-weight:600;">Rangée 1 — toute la hauteur disponible</div>
+            <div class="strip">
+              <div class="din-row">
+                <div class="mod w2">
+                  <div class="mod-ic"><img src="../assets/icons/interrupteur-differentiel.png" alt="" /></div>
+                  <div class="mod-lbl">Inter. diff.</div>
+                  <div class="mod-loc" style="background:#666666;">Type A</div>
+                </div>
+                <div class="mod sel">
+                  <div class="mod-ic"><img src="../assets/icons/plaque-cuisson.png" alt="" /></div>
+                  <div class="mod-lbl">Plaque</div>
+                  <div class="mod-loc" style="background:#cc0000;">Cuisine</div>
+                </div>
+                <div class="mod">
+                  <div class="mod-ic"><img src="../assets/icons/four.png" alt="" /></div>
+                  <div class="mod-lbl">Four</div>
+                  <div class="mod-loc" style="background:#cc0000;">Cuisine</div>
+                </div>
+                <div class="mod">
+                  <div class="mod-ic"><img src="../assets/icons/prise.png" alt="" /></div>
+                  <div class="mod-lbl">Prises</div>
+                  <div class="mod-loc" style="background:#186b9c;">Cuisine</div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="inspector">
+            <strong>Module R1 · #2</strong>
+            <div class="mini-field">Plaque de cuisson</div>
+            <div class="mini-field">Cuisine</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="pros-cons">
+        <span class="pros">✓ YAML mis au même niveau que l'éditeur visuel</span>
+        <span class="pros">✓ Mode « Partagé » offert en bonus pour éditer côte à côte</span>
+        <span class="cons">△ Ajoute un contrôle supplémentaire dans la barre du haut</span>
+      </div>
+    </section>
+
+    <!-- ================================================================ -->
+    <!-- PROPOSITION 3                                                    -->
+    <!-- ================================================================ -->
+    <section class="proposal">
+      <div class="proposal-head">
+        <div>
+          <h2>Proposition 3 : Onglet « &lt;/&gt; YAML » dans le panneau latéral droit</h2>
+          <p>
+            L'inspecteur à droite (toujours visible) possède deux onglets en tête : <strong>Module</strong> et
+            <strong>&lt;/&gt; YAML</strong>. Cliquer sur YAML affiche l'éditeur sur toute la hauteur à côté du tableau.
+          </p>
+        </div>
+        <span class="badge badge-alt">Option C</span>
+      </div>
+
+      <div class="frame">
+        <div class="topbar">
+          <div class="topbar-group">
+            <span class="logo">⚡ TableauFacile</span>
+            <span class="pill-select">Exemple complet (3cm) ▾</span>
+          </div>
+          <div class="topbar-group">
+            <span class="btn">↑ Importer</span>
+            <span class="btn">↓ Exporter</span>
+            <span class="btn btn-primary">🖨 Télécharger PDF</span>
+          </div>
+        </div>
+
+        <div class="body-grid">
+          <div class="canvas">
+            <div style="font-size:11.5px; color:var(--text-muted); font-weight:600;">Rangée 1 — 100 % de la hauteur écran</div>
+            <div class="strip">
+              <div class="din-row">
+                <div class="mod w2">
+                  <div class="mod-ic"><img src="../assets/icons/interrupteur-differentiel.png" alt="" /></div>
+                  <div class="mod-lbl">Inter. diff.</div>
+                  <div class="mod-loc" style="background:#666666;">Type A</div>
+                </div>
+                <div class="mod sel">
+                  <div class="mod-ic"><img src="../assets/icons/plaque-cuisson.png" alt="" /></div>
+                  <div class="mod-lbl">Plaque</div>
+                  <div class="mod-loc" style="background:#cc0000;">Cuisine</div>
+                </div>
+                <div class="mod">
+                  <div class="mod-ic"><img src="../assets/icons/four.png" alt="" /></div>
+                  <div class="mod-lbl">Four</div>
+                  <div class="mod-loc" style="background:#cc0000;">Cuisine</div>
+                </div>
+                <div class="mod">
+                  <div class="mod-ic"><img src="../assets/icons/prise.png" alt="" /></div>
+                  <div class="mod-lbl">Prises</div>
+                  <div class="mod-loc" style="background:#186b9c;">Cuisine</div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="inspector">
+            <div class="inspector-tabs highlight-ring">
+              <div class="inspector-tab active">Module</div>
+              <div class="inspector-tab yaml-tab">&lt;/&gt; YAML <span class="dot-ok"></span></div>
+            </div>
+            <div class="mini-field">Plaque de cuisson</div>
+            <div class="mini-field">Cuisine</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="pros-cons">
+        <span class="pros">✓ Zéro barre en bas, excellente utilisation de la hauteur sur portable</span>
+        <span class="pros">✓ L'onglet YAML est directement dans le champ de vision lors de l'édition</span>
+        <span class="cons">△ On ne voit pas l'inspecteur de module et le YAML en même temps</span>
+      </div>
+    </section>
+
+    <!-- ================================================================ -->
+    <!-- PROPOSITION 4                                                    -->
+    <!-- ================================================================ -->
+    <section class="proposal">
+      <div class="proposal-head">
+        <div>
+          <h2>Proposition 4 : Tiroir « Aperçu 3 lignes » (Peek Bar) en bas</h2>
+          <p>
+            Au lieu de se fermer complètement sur 1 ligne, le tiroir fermé laisse entrevoir les <strong>3 premières lignes</strong>
+            du YAML en direct sous un léger dégradé + un bouton centré <em>« ⤢ Ouvrir l'éditeur YAML »</em>.
+          </p>
+        </div>
+        <span class="badge badge-alt">Option D</span>
+      </div>
+
+      <div class="frame">
+        <div class="topbar">
+          <div class="topbar-group">
+            <span class="logo">⚡ TableauFacile</span>
+            <span class="pill-select">Exemple complet (3cm) ▾</span>
+          </div>
+          <div class="topbar-group">
+            <span class="btn">↑ Importer</span>
+            <span class="btn">↓ Exporter</span>
+            <span class="btn btn-primary">🖨 Télécharger PDF</span>
+          </div>
+        </div>
+
+        <div class="body-grid" style="min-height: 155px;">
+          <div class="canvas">
+            <div class="strip">
+              <div class="din-row">
+                <div class="mod w2">
+                  <div class="mod-ic"><img src="../assets/icons/interrupteur-differentiel.png" alt="" /></div>
+                  <div class="mod-lbl">Inter. diff.</div>
+                  <div class="mod-loc" style="background:#666666;">Type A</div>
+                </div>
+                <div class="mod sel">
+                  <div class="mod-ic"><img src="../assets/icons/plaque-cuisson.png" alt="" /></div>
+                  <div class="mod-lbl">Plaque</div>
+                  <div class="mod-loc" style="background:#cc0000;">Cuisine</div>
+                </div>
+                <div class="mod">
+                  <div class="mod-ic"><img src="../assets/icons/four.png" alt="" /></div>
+                  <div class="mod-lbl">Four</div>
+                  <div class="mod-loc" style="background:#cc0000;">Cuisine</div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="inspector">
+            <strong>Module R1 · #2</strong>
+            <div class="mini-field">Plaque de cuisson</div>
+          </div>
+        </div>
+
+        <div class="peek-drawer highlight-ring">
+          <div class="peek-header">
+            <span style="font-weight:700;">&lt;/&gt; Code YAML en direct</span>
+            <span style="color:#4ade80; font-weight:600;">✓ YAML valide · 4 rangées · 48 modules</span>
+          </div>
+          <div class="peek-code"><span class="yk">title</span>: <span class="yv">Exemple complet</span>
+<span class="yk">format</span>: <span class="yv">3cm</span>
+<span class="yk">rows</span>:
+  - - <span class="yk">label</span>: <span class="yv">Interrupteur différentiel</span>
+            <div class="peek-fade">
+              <span class="peek-btn">⤢ Ouvrir l'éditeur YAML</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="pros-cons">
+        <span class="pros">✓ Fait comprendre immédiatement que le YAML vit en temps réel</span>
+        <span class="pros">✓ Très visuel et auto-explicatif</span>
+        <span class="cons">△ Prend ~90 px de hauteur en permanence en bas de l'écran</span>
+      </div>
+    </section>
+
+    <!-- ================================================================ -->
+    <!-- COMPARATIF                                                       -->
+    <!-- ================================================================ -->
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Proposition</th>
+            <th>Visibilité fermé</th>
+            <th>Espace conservé</th>
+            <th>Confort d'édition YAML</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>1. Bouton TopBar + Poignée claire</strong> (Recommandée)</td>
+            <td>Très élevée (2 points d'entrée)</td>
+            <td>Excellent</td>
+            <td>Bon (tiroir redimensionnable)</td>
+          </tr>
+          <tr>
+            <td><strong>2. Onglets Visuel / YAML / Partagé</strong></td>
+            <td>Très élevée (en haut au centre)</td>
+            <td>Maximum</td>
+            <td>Excellent (plein écran ou split)</td>
+          </tr>
+          <tr>
+            <td><strong>3. Onglet dans l'inspecteur droit</strong></td>
+            <td>Élevée (à hauteur des yeux)</td>
+            <td>Maximum</td>
+            <td>Bon (toute la hauteur, largeur fixe)</td>
+          </tr>
+          <tr>
+            <td><strong>4. Aperçu 3 lignes (Peek Bar)</strong></td>
+            <td>Maximale (code visible)</td>
+            <td>Moyen (−90 px en bas)</td>
+            <td>Bon (tiroir extensible)</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </main>
+</body>
+</html>
