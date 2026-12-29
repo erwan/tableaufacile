@@ -1,0 +1,72 @@
+# Étiquettes pour tableau électrique — exemple 1.8cm (bandeau étroit)
+#
+#   cp sample-1.8cm.yaml panel.yaml
+#   etiquettes panel.yaml -o panel.pdf
+#
+# The 1.8cm format is 18 mm high: an icon band and a label band, nothing else.
+# There is no location band, so:
+#
+#   * `color` paints the LABEL band (white bold text) instead of a location
+#     band. A module with no `color` keeps black text on white.
+#   * `location` is not rendered at all. Fold the room into `label` instead —
+#     that is what this file does. Using `location` here still works but the
+#     tool warns you that the text will not be printed.
+#
+# Because the labels are custom ("Prises Cuisine" rather than the standard
+# "Prise de courant"), they no longer match an icon name, and icon inference
+# fails SILENTLY. Every module below therefore names its `icon` explicitly.
+# Run `etiquettes --list-icons` to see the available names.
+
+title: Tableau principal — bandeau étroit
+
+format: 1.8cm
+modules_per_row: 13
+cut_marks: true
+
+# Colour convention used here: one colour per circuit type.
+#   rouge = gros électroménager   bleu   = prises
+#   vert  = éclairage             orange = chauffage
+#   violet = eau / buanderie      bleuvert = extérieur & garage
+#   gris  = protection / tête de rangée
+
+rows:
+  # ---- Row 1: kitchen -------------------------------------------------
+  - - {icon: interrupteur-differentiel, label: Inter. diff. 30mA A, size: 2, color: gris}
+    - {icon: plaque-cuisson, label: Plaque Cuisine, color: rouge}
+    - {icon: four, label: Four Cuisine, color: rouge}
+    - {icon: lave-vaisselle, label: Lave-vais. Cuisine, color: rouge}
+    - {icon: hotte, label: Hotte Cuisine, color: rouge}
+    - {icon: prise, label: Prises Cuisine, color: bleu}
+    - {icon: eclairage, label: Lum. Cuisine, color: vert}
+
+  # ---- Row 2: living area ---------------------------------------------
+  - - {icon: interrupteur-differentiel, label: Inter. diff. 30mA AC, size: 2, color: gris}
+    - {icon: prise, label: Prises Salon, color: bleu}
+    - {icon: prise, label: Prises S. à manger, color: bleu}
+    - {icon: prise, label: Prises Bureau, color: bleu}
+    - {icon: eclairage, label: Lum. Salon, color: vert}
+    - {icon: eclairage, label: Lum. Entrée, color: vert}
+    - {icon: volets, label: Volets Salon, color: ocre}
+    - {icon: radiateur, label: Chauf. Salon, color: orange}
+    - {icon: radiateur, label: Chauf. Bureau, color: orange}
+
+  # ---- Row 3: utilities and outside ------------------------------------
+  - - {icon: interrupteur-differentiel, label: Inter. diff. 30mA A, size: 2, color: gris}
+    - {icon: chauffe-eau, label: Ballon ECS, color: violet}
+    - {icon: lave-linge, label: Lave-linge Buand., color: violet}
+    - {icon: seche-linge, label: Sèche-linge Buand., color: violet}
+    - {icon: chargeur-voiture, label: Borne VE Garage, size: 2, color: bleuvert}
+    - {icon: vmc, label: VMC Combles, color: marron}
+    - {icon: prise, label: Prises Chambres, color: bleu}
+    - {icon: eclairage, label: Lum. Chambres, color: vert}
+    - {icon: prise, label: Prise Extérieur, color: "#8e44ad"}
+    # Remaining slots are padded with blanks up to modules_per_row.
+
+  # ---- Row 4: protection, uncoloured -----------------------------------
+  # Modules without `color` keep black text on a white band, so a row can mix
+  # coloured and plain labels.
+  - - {icon: disjoncteur, label: Disjoncteur tête}
+    - {icon: parafoudre, label: Parafoudre}
+    - {icon: contacteur-hphc, label: Contacteur HP/HC}
+    - {icon: smart-home, label: Domotique, color: bleuvert}
+    - {}

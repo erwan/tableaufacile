@@ -1,0 +1,30 @@
+#!/usr/bin/env -S uv run --script
+# /// script
+# requires-python = ">=3.11"
+# dependencies = ["pyyaml>=6.0", "reportlab>=4.0"]
+# ///
+"""Run etiquettes straight from this checkout, without installing it.
+
+    ./etiquettes --sample > panel.yaml
+    ./etiquettes panel.yaml -o panel.pdf
+
+uv reads the inline metadata above, provisions the dependencies in a cached
+environment and runs this file. No virtualenv, no install, no alias.
+
+Without uv, this still works in any environment that has the dependencies:
+
+    python etiquettes panel.yaml
+
+The dependency list above must mirror [project].dependencies in pyproject.toml;
+tests/test_runner.py fails if the two drift apart.
+"""
+
+import sys
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parent / "src"))
+
+from etiquettes.cli import main  # noqa: E402
+
+if __name__ == "__main__":
+    raise SystemExit(main())

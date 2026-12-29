@@ -1,0 +1,119 @@
+# Étiquettes pour tableau électrique — exemple complet
+#
+# Copy this file and edit it to describe your own panel:
+#
+#   cp sample.yaml panel.yaml
+#   etiquettes panel.yaml -o panel.pdf
+#
+# List the available icons with: etiquettes --list-icons
+#
+# One module = 18 mm, the standard DIN pitch. `size: 2` makes a double module.
+
+title: Tableau principal — maison
+
+# Label height: 1.8cm | 3cm | 3cm-app | 5cm
+#   1.8cm    icon 10 mm + label 8 mm, no location band; `color` paints the
+#            label instead. See sample-1.8cm.yaml.
+#   3cm      icon 10 mm + label 7 mm + location 13 mm   (modern panels)
+#   3cm-app  icon 18 mm + label 12 mm, no location band
+#   5cm      icon 18 mm + label 10 mm + location 22 mm  (older panels)
+format: 3cm
+
+# Rows are padded with blank modules up to this width. Use `null` to keep
+# rows exactly as written. A4 landscape fits 15 modules at most.
+modules_per_row: 13
+
+# Thin guides around each strip to cut along.
+cut_marks: true
+
+rows:
+  # ---- Row 1: kitchen ------------------------------------------------
+  - - label: Interrupteur différentiel
+      location: Type A 30mA
+      size: 2                      # double module
+    - label: Plaque de cuisson
+      location: Cuisine
+      color: rouge
+    - label: Four
+      location: Cuisine
+      color: rouge
+    - label: Lave vaisselle
+      location: Cuisine
+      color: rouge
+    - label: Hotte
+      location: Cuisine
+      color: rouge
+    - label: Prise de courant
+      location: "Cuisine\nCellier"
+      color: bleu
+    - label: Éclairage
+      location: "Cuisine\nCellier"
+      color: vert
+
+  # ---- Row 2: living area --------------------------------------------
+  - - label: Interrupteur différentiel
+      location: Type AC 30mA
+      size: 2
+    - label: Prise de courant
+      location: Salon
+      color: bleu
+    - label: Prise de courant
+      location: "Salle à manger"
+      color: bleu
+    - label: Prise de courant
+      location: Bureau
+      color: bleu
+    - label: Éclairage
+      location: "Salon\nSalle à manger"
+      color: vert
+    - label: Éclairage
+      location: "Couloir\nEntrée"
+      color: vert
+    - label: Volets
+      location: "Salon\nSalle à manger"
+      color: ocre
+    - label: Radiateur
+      location: Salon
+      color: orange
+    - label: Radiateur
+      location: Bureau
+      color: orange
+
+  # ---- Row 3: utilities, bedrooms, outside ----------------------------
+  - - label: Interrupteur différentiel
+      location: Type A 30mA
+      size: 2
+    - label: Chauffe eau
+      location: Garage
+      color: violet
+    - label: Lave linge
+      location: Buanderie
+      color: violet
+    - label: Sèche linge
+      location: Buanderie
+      color: violet
+    - label: Chargeur de voiture
+      location: Garage
+      size: 2                      # double module
+      color: bleuvert
+    - label: VMC
+      location: Combles
+      color: marron
+    - label: Prise de courant
+      location: "Chambre 1\nChambre 2"
+      color: bleu
+    - label: Éclairage
+      location: "Chambre 1\nChambre 2"
+      color: vert
+    - label: Prise de courant
+      location: Extérieur
+      color: "#8e44ad"             # any hex colour works too
+    # Remaining slots are auto-filled with blanks up to modules_per_row.
+
+  # ---- Row 4: shorthand ------------------------------------------------
+  # A bare string is a label; the icon is inferred and no colour band is drawn.
+  - - Interrupteur différentiel
+    - Disjoncteur
+    - Parafoudre
+    - Contacteur HP/HC
+    - Smart Home
