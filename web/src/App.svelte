@@ -10,6 +10,8 @@
     type Panel,
   } from "../../src/panel.js";
   import { FORMATS_WITHOUT_LOCATION, type FormatName } from "../../src/constants.js";
+  import FrontPage from "./components/FrontPage.svelte";
+  import HelpGuideModal from "./components/HelpGuideModal.svelte";
   import ModuleInspector from "./components/ModuleInspector.svelte";
   import PanelCanvas, { type Selection } from "./components/PanelCanvas.svelte";
   import PdfPreviewModal from "./components/PdfPreviewModal.svelte";
@@ -24,8 +26,25 @@
   } from "./lib/serialize.js";
   import { PanelStore, type StoredPanelMeta } from "./lib/storage.js";
 
-  const BLANK_YAML = `title: Mon tableau électrique
-format: 3cm
+  function createBlankYaml(format: FormatName): string {
+    if (FORMATS_WITHOUT_LOCATION.has(format)) {
+      return `title: Mon tableau électrique
+format: ${format}
+modules_per_row: 13
+rows:
+  - - icon: interrupteur-differentiel
+      label: Inter. diff.
+      size: 2
+    - icon: prise
+      label: Prises Cuisine
+      color: bleu
+    - icon: eclairage
+      label: Lum. Salon
+      color: vert
+`;
+    }
+    return `title: Mon tableau électrique
+format: ${format}
 modules_per_row: 13
 rows:
   - - label: Interrupteur différentiel
@@ -38,6 +57,14 @@ rows:
       location: Salon
       color: vert
 `;
+  }
+
+  type RouteView = "home" | "editor";
+
+  function readRouteFromLocation(): RouteView {
+    const path = window.location.pathname.replace(/\/+$/, "");
+    return path === "/editeur" ? "editor" : "home";
+  }
 
   const store = new PanelStore();
   const initialSeed = store.ensureSeeded([
@@ -56,12 +83,15 @@ rows:
 
   const boot = loadInitialPanel(initialSeed.activeId);
 
+  let view = $state<RouteView>(readRouteFromLocation());
   let panels = $state<StoredPanelMeta[]>(initialSeed.list);
   let activeId = $state<string>(initialSeed.activeId);
   let panel = $state<Panel>(boot.panel);
   let yamlText = $state<string>(boot.yaml);
   let yamlErrors = $state<string[]>([]);
   let yamlOpen = $state<boolean>(false);
+  let helpOpen = $state<boolean>(false);
+  let downloadToastVisible = $state<boolean>(false);
   let selection = $state<Selection | null>({ rowIndex: 0, moduleIndex: 0 });
   let saveStatus = $state<"saved" | "saving" | "error">("saved");
   let isGeneratingPdf = $state<boolean>(false);
@@ -77,8 +107,25 @@ rows:
   let fileInputEl: HTMLInputElement | undefined;
   let saveTimer: ReturnType<typeof setTimeout> | undefined;
   let yamlTimer: ReturnType<typeof setTimeout> | undefined;
+  let toastTimer: ReturnType<typeof setTimeout> | undefined;
 
-  const activeMeta = $derived(panels.find((p) => p.id === activeId));
+  const activeMeta = $derived(panels.find((p) => p.id === activeId) ?? null);
+  const userPanels = $derived(panels.filter((p) => !p.isSample));
+
+  function navigate(next: RouteView) {
+    if (view !== next) {
+      view = next;
+      const targetPath = next === "editor" ? "/editeur" : "/";
+      if (window.location.pathname !== targetPath) {
+        window.history.pushState({}, "", targetPath);
+      }
+      window.scrollTo({ top: 0, behavior: "instant" });
+    }
+  }
+
+  function handlePopState() {
+    view = readRouteFromLocation();
+  }
   const selectedRow = $derived(
     selection ? (panel.rows[selection.rowIndex] ?? null) : null,
   );
@@ -166,23 +213,46 @@ rows:
     selection = panel.rows[0]?.[0] ? { rowIndex: 0, moduleIndex: 0 } : null;
   }
 
-  function handleCreatePanel(template: "blank" | "sample-3cm" | "sample-1.8cm") {
+  function handleCreatePanel(
+    template: "blank" | "sample-3cm" | "sample-1.8cm",
+    format: FormatName = "3cm",
+  ) {
     const yaml =
       template === "sample-3cm"
         ? sampleYaml
         : template === "sample-1.8cm"
           ? sample18Yaml
-          : BLANK_YAML;
+          : createBlankYaml(format);
     const name =
       template === "sample-3cm"
         ? "Exemple 3cm"
         : template === "sample-1.8cm"
           ? "Exemple 1.8cm"
-          : `Tableau ${panels.length + 1}`;
+          : `Tableau ${panels.length + 1} (${format})`;
     const parsed = parseYaml(yaml);
     const created = store.createPanel(name, yaml, parsed.format, parsed.rows.length);
     panels = store.listPanels();
     selectStoredPanel(created.id);
+  }
+
+  function handleStartBlankFromHome(format: FormatName) {
+    handleCreatePanel("blank", format);
+    navigate("editor");
+  }
+
+  function handleStartSampleFromHome() {
+    const samplePanel = panels.find((p) => p.isSample && p.format === "3cm") ?? panels[0];
+    if (samplePanel) {
+      selectStoredPanel(samplePanel.id);
+    } else {
+      handleCreatePanel("sample-3cm");
+    }
+    navigate("editor");
+  }
+
+  function handleResumeFromHome(id: string) {
+    selectStoredPanel(id);
+    navigate("editor");
   }
 
   function handleRenamePanel(id: string, name: string) {
@@ -449,7 +519,9 @@ rows:
       );
       panels = store.listPanels();
       selectStoredPanel(created.id);
+      navigate("editor");
     } catch (err) {
+      navigate("editor");
       yamlOpen = true;
       yamlText = text;
       yamlErrors = err instanceof PanelError ? err.problems : [String(err)];
@@ -475,6 +547,11 @@ rows:
         new Blob([bytes.slice().buffer], { type: "application/pdf" }),
         filename,
       );
+      downloadToastVisible = true;
+      if (toastTimer) clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        downloadToastVisible = false;
+      }, 7000);
     } catch (err) {
       pdfError = err instanceof Error ? err.message : String(err);
     } finally {
@@ -507,6 +584,7 @@ rows:
   }
 
   function handleWindowKeydown(event: KeyboardEvent) {
+    if (view !== "editor" || helpOpen || previewUrl) return;
     const target = event.target as HTMLElement | null;
     const isTyping =
       target?.tagName === "INPUT" ||
@@ -543,6 +621,7 @@ rows:
 </script>
 
 <svelte:window
+  onpopstate={handlePopState}
   onkeydown={handleWindowKeydown}
   ondragover={handleWindowDragOver}
   ondragleave={() => (isDraggingFile = false)}
@@ -557,88 +636,141 @@ rows:
   onchange={handleFileChange}
 />
 
-<div class="flex h-full flex-col overflow-hidden">
-  <TopBar
-    {panels}
-    {activeId}
-    activeFormat={panel.format}
-    {saveStatus}
-    canUndo={undoStack.length > 0}
-    canRedo={redoStack.length > 0}
-    {isGeneratingPdf}
-    {yamlOpen}
-    yamlErrorCount={yamlErrors.length}
-    onSelectPanel={selectStoredPanel}
-    onCreatePanel={handleCreatePanel}
-    onRenamePanel={handleRenamePanel}
-    onDuplicatePanel={handleDuplicatePanel}
-    onDeletePanel={handleDeletePanel}
-    onChangeFormat={handleChangeFormat}
-    onUndo={handleUndo}
-    onRedo={handleRedo}
+{#if view === "home"}
+  <FrontPage
+    {userPanels}
+    activePanel={activeMeta}
+    onOpenEditor={() => navigate("editor")}
+    onResumePanel={handleResumeFromHome}
+    onStartBlank={handleStartBlankFromHome}
+    onStartSample={handleStartSampleFromHome}
     onImportYaml={() => fileInputEl?.click()}
-    onExportYaml={handleExportYaml}
-    onToggleYaml={() => (yamlOpen = !yamlOpen)}
-    onPreviewPdf={handlePreviewPdf}
-    onDownloadPdf={handleDownloadPdf}
+  />
+{:else}
+  <div class="flex h-full flex-col overflow-hidden">
+    <TopBar
+      {panels}
+      {activeId}
+      activeFormat={panel.format}
+      {saveStatus}
+      canUndo={undoStack.length > 0}
+      canRedo={redoStack.length > 0}
+      {isGeneratingPdf}
+      {yamlOpen}
+      yamlErrorCount={yamlErrors.length}
+      onGoHome={() => navigate("home")}
+      onOpenHelp={() => (helpOpen = true)}
+      onSelectPanel={selectStoredPanel}
+      onCreatePanel={handleCreatePanel}
+      onRenamePanel={handleRenamePanel}
+      onDuplicatePanel={handleDuplicatePanel}
+      onDeletePanel={handleDeletePanel}
+      onChangeFormat={handleChangeFormat}
+      onUndo={handleUndo}
+      onRedo={handleRedo}
+      onImportYaml={() => fileInputEl?.click()}
+      onToggleYaml={() => (yamlOpen = !yamlOpen)}
+      onPreviewPdf={handlePreviewPdf}
+      onDownloadPdf={handleDownloadPdf}
+    />
+
+    {#if pdfError}
+      <div class="flex items-center justify-between border-b border-red-200 bg-red-50 px-4 py-2 text-xs text-red-800">
+        <span>Erreur PDF : {pdfError}</span>
+        <button type="button" onclick={() => (pdfError = null)} class="font-semibold underline">
+          Fermer
+        </button>
+      </div>
+    {/if}
+
+    <main class="flex min-h-0 flex-1 flex-col overflow-hidden lg:flex-row">
+      <PanelCanvas
+        {panel}
+        {selection}
+        onSelect={(sel) => (selection = sel)}
+        onUpdatePanelMeta={handleUpdatePanelMeta}
+        onAddModule={handleAddModule}
+        onAddRow={handleAddRow}
+        onDuplicateRow={handleDuplicateRow}
+        onDeleteRow={handleDeleteRow}
+        onMoveRow={handleMoveRow}
+        onMoveModule={handleMoveModule}
+      />
+
+      <ModuleInspector
+        module={selectedModule}
+        rowIndex={selection?.rowIndex ?? 0}
+        moduleIndex={selection?.moduleIndex ?? 0}
+        rowLength={selectedRow?.length ?? 0}
+        format={panel.format}
+        onUpdate={handleUpdateModule}
+        onMoveSibling={handleMoveSelectedSibling}
+        onDuplicate={handleDuplicateSelected}
+        onDelete={handleDeleteSelected}
+      />
+    </main>
+
+    <YamlDrawer
+      {yamlText}
+      errors={yamlErrors}
+      format={panel.format}
+      rowCount={panel.rows.length}
+      moduleCount={totalModules}
+      open={yamlOpen}
+      onToggle={() => (yamlOpen = !yamlOpen)}
+      onYamlInput={handleYamlInput}
+      onFormatYaml={handleFormatYaml}
+      onImportYaml={() => fileInputEl?.click()}
+      onExportYaml={handleExportYaml}
+    />
+  </div>
+
+  <PdfPreviewModal
+    pdfUrl={previewUrl}
+    pages={previewPages}
+    filename={`${slugifyFilename(activeMeta?.name ?? panel.title ?? "tableau")}.pdf`}
+    onClose={closePreview}
+    onDownload={handleDownloadPdf}
   />
 
-  {#if pdfError}
-    <div class="flex items-center justify-between bg-red-50 px-4 py-2 text-xs text-red-800 border-b border-red-200">
-      <span>Erreur PDF : {pdfError}</span>
-      <button type="button" onclick={() => (pdfError = null)} class="font-semibold underline">
-        Fermer
+  <HelpGuideModal
+    open={helpOpen}
+    onClose={() => (helpOpen = false)}
+    onGoHome={() => navigate("home")}
+  />
+
+  {#if downloadToastVisible}
+    <div
+      role="status"
+      aria-live="polite"
+      class="fixed right-4 bottom-12 z-40 flex max-w-md items-start gap-3 rounded-lg bg-slate-900 px-4 py-3 text-xs text-slate-100 shadow-xl ring-1 ring-white/10"
+    >
+      <span aria-hidden="true" class="text-base leading-none">🖨</span>
+      <div class="flex-1 leading-relaxed">
+        <strong class="text-white">PDF téléchargé !</strong>
+        Imprimez en <strong>A4 paysage à 100 % (« Taille réelle »)</strong> pour conserver le pas DIN exact de 18 mm.
+        <button
+          type="button"
+          onclick={() => {
+            downloadToastVisible = false;
+            helpOpen = true;
+          }}
+          class="ml-1 font-semibold text-sky-300 underline hover:text-sky-200"
+        >
+          Voir le guide
+        </button>
+      </div>
+      <button
+        type="button"
+        onclick={() => (downloadToastVisible = false)}
+        aria-label="Fermer la notification"
+        class="text-slate-400 hover:text-white"
+      >
+        ✕
       </button>
     </div>
   {/if}
-
-  <main class="flex min-h-0 flex-1 flex-col overflow-hidden lg:flex-row">
-    <PanelCanvas
-      {panel}
-      {selection}
-      onSelect={(sel) => (selection = sel)}
-      onUpdatePanelMeta={handleUpdatePanelMeta}
-      onAddModule={handleAddModule}
-      onAddRow={handleAddRow}
-      onDuplicateRow={handleDuplicateRow}
-      onDeleteRow={handleDeleteRow}
-      onMoveRow={handleMoveRow}
-      onMoveModule={handleMoveModule}
-    />
-
-    <ModuleInspector
-      module={selectedModule}
-      rowIndex={selection?.rowIndex ?? 0}
-      moduleIndex={selection?.moduleIndex ?? 0}
-      rowLength={selectedRow?.length ?? 0}
-      format={panel.format}
-      onUpdate={handleUpdateModule}
-      onMoveSibling={handleMoveSelectedSibling}
-      onDuplicate={handleDuplicateSelected}
-      onDelete={handleDeleteSelected}
-    />
-  </main>
-
-  <YamlDrawer
-    {yamlText}
-    errors={yamlErrors}
-    format={panel.format}
-    rowCount={panel.rows.length}
-    moduleCount={totalModules}
-    open={yamlOpen}
-    onToggle={() => (yamlOpen = !yamlOpen)}
-    onYamlInput={handleYamlInput}
-    onFormatYaml={handleFormatYaml}
-  />
-</div>
-
-<PdfPreviewModal
-  pdfUrl={previewUrl}
-  pages={previewPages}
-  filename={`${slugifyFilename(activeMeta?.name ?? panel.title ?? "tableau")}.pdf`}
-  onClose={closePreview}
-  onDownload={handleDownloadPdf}
-/>
+{/if}
 
 {#if isDraggingFile}
   <div

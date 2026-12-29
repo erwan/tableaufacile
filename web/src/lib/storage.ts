@@ -15,6 +15,7 @@ export interface StoredPanelMeta {
   format: FormatName;
   rowCount: number;
   updatedAt: number;
+  isSample?: boolean;
 }
 
 export interface StorageLike {
@@ -95,6 +96,7 @@ export class PanelStore {
     yaml: string,
     format: FormatName,
     rowCount: number,
+    options?: { isSample?: boolean },
   ): StoredPanelMeta {
     const meta: StoredPanelMeta = {
       id: generateId(),
@@ -102,6 +104,7 @@ export class PanelStore {
       format,
       rowCount,
       updatedAt: Date.now(),
+      ...(options?.isSample ? { isSample: true } : {}),
     };
     const list = [meta, ...this.listPanels()];
     this.storage.setItem(panelKey(meta.id), yaml);
@@ -123,6 +126,7 @@ export class PanelStore {
             ...updates,
             name: updates.name !== undefined ? updates.name.trim() || item.name : item.name,
             updatedAt: Date.now(),
+            isSample: false,
           }
         : item,
     );
@@ -134,7 +138,7 @@ export class PanelStore {
     const clean = name.trim();
     if (!clean) return this.listPanels();
     const list = this.listPanels().map((item) =>
-      item.id === id ? { ...item, name: clean, updatedAt: Date.now() } : item,
+      item.id === id ? { ...item, name: clean, updatedAt: Date.now(), isSample: false } : item,
     );
     this.saveIndex(list);
     return list;
@@ -177,7 +181,7 @@ export class PanelStore {
     let list = this.listPanels();
     if (list.length === 0) {
       for (const tpl of [...templates].reverse()) {
-        this.createPanel(tpl.name, tpl.yaml, tpl.format, tpl.rowCount);
+        this.createPanel(tpl.name, tpl.yaml, tpl.format, tpl.rowCount, { isSample: true });
       }
       list = this.listPanels();
     }
@@ -188,5 +192,9 @@ export class PanelStore {
         : list[0]!.id;
     this.setActiveId(activeId);
     return { list, activeId };
+  }
+
+  hasUserPanels(): boolean {
+    return this.listPanels().some((p) => !p.isSample);
   }
 }

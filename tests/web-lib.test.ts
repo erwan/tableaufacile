@@ -53,11 +53,15 @@ describe("PanelStore (localStorage)", () => {
 
     expect(seeded.list).toHaveLength(2);
     expect(seeded.list[0]?.name).toBe("Exemple 3cm");
+    expect(seeded.list[0]?.isSample).toBe(true);
+    expect(store.hasUserPanels()).toBe(false);
     expect(seeded.activeId).toBe(seeded.list[0]?.id);
 
-    // Rename
+    // Rename promotes sample to user panel
     const renamed = store.renamePanel(seeded.activeId, "Maison");
     expect(renamed[0]?.name).toBe("Maison");
+    expect(renamed[0]?.isSample).toBe(false);
+    expect(store.hasUserPanels()).toBe(true);
 
     // Duplicate
     const dup = store.duplicatePanel(seeded.activeId);

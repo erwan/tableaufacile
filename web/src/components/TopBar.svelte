@@ -2,6 +2,13 @@
   import { FORMAT_NAMES, type FormatName } from "../../../src/constants.js";
   import type { StoredPanelMeta } from "../lib/storage.js";
 
+  const FORMAT_TOOLTIPS: Record<FormatName, string> = {
+    "1.8cm": "1.8cm (18 mm) — Porte-étiquettes fins, couleur sur le libellé",
+    "3cm": "3cm (30 mm) — Standard moderne (Resi9, Drivia, Lexman)",
+    "3cm-app": "3cm-app (30 mm) — Grande icône, sans bandeau emplacement",
+    "5cm": "5cm (50 mm) — Anciens tableaux à grand porte-étiquette",
+  };
+
   interface Props {
     panels: StoredPanelMeta[];
     activeId: string;
@@ -12,6 +19,8 @@
     isGeneratingPdf: boolean;
     yamlOpen: boolean;
     yamlErrorCount: number;
+    onGoHome: () => void;
+    onOpenHelp: () => void;
     onSelectPanel: (id: string) => void;
     onCreatePanel: (template: "blank" | "sample-3cm" | "sample-1.8cm") => void;
     onRenamePanel: (id: string, name: string) => void;
@@ -21,7 +30,6 @@
     onUndo: () => void;
     onRedo: () => void;
     onImportYaml: () => void;
-    onExportYaml: () => void;
     onToggleYaml: () => void;
     onPreviewPdf: () => void;
     onDownloadPdf: () => void;
@@ -37,6 +45,8 @@
     isGeneratingPdf,
     yamlOpen,
     yamlErrorCount,
+    onGoHome,
+    onOpenHelp,
     onSelectPanel,
     onCreatePanel,
     onRenamePanel,
@@ -46,7 +56,6 @@
     onUndo,
     onRedo,
     onImportYaml,
-    onExportYaml,
     onToggleYaml,
     onPreviewPdf,
     onDownloadPdf,
@@ -85,10 +94,15 @@
   class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-200 bg-white px-4 py-2.5 shadow-2xs"
 >
   <div class="flex flex-wrap items-center gap-2">
-    <div class="mr-1 flex items-center gap-1.5 text-sm font-extrabold text-[#186b9c]">
+    <button
+      type="button"
+      onclick={onGoHome}
+      title="Retour à la page d'accueil"
+      class="mr-1 flex items-center gap-1.5 rounded-md px-1.5 py-1 text-sm font-extrabold text-[#186b9c] transition hover:bg-[#e6f2f9]"
+    >
       <span aria-hidden="true">⚡</span>
       <span>TableauFacile</span>
-    </div>
+    </button>
 
     <!-- Sélecteur de tableau (localStorage) -->
     <div class="relative" data-panel-menu>
@@ -227,6 +241,16 @@
               >
                 + Depuis l'exemple compact (1.8cm)
               </button>
+              <button
+                type="button"
+                class="rounded-md px-2 py-1.5 text-left text-xs font-medium text-[#186b9c] hover:bg-[#e6f2f9]"
+                onclick={() => {
+                  menuOpen = false;
+                  onImportYaml();
+                }}
+              >
+                ↑ Importer un fichier .yaml…
+              </button>
             </div>
           </div>
         </div>
@@ -286,6 +310,7 @@
       {#each FORMAT_NAMES as fmt}
         <button
           type="button"
+          title={FORMAT_TOOLTIPS[fmt]}
           onclick={() => onChangeFormat(fmt)}
           class="rounded px-2 py-1 text-xs font-semibold transition {activeFormat === fmt
             ? 'bg-white text-slate-900 shadow-2xs'
@@ -301,7 +326,7 @@
       type="button"
       onclick={onToggleYaml}
       aria-pressed={yamlOpen}
-      title={yamlOpen ? "Masquer l'éditeur YAML" : "Afficher l'éditeur YAML"}
+      title={yamlOpen ? "Masquer l'éditeur YAML" : "Afficher l'éditeur YAML (import / export)"}
       class="inline-flex items-center gap-1.5 rounded-md border px-2.5 py-1.5 text-xs font-semibold transition {yamlOpen
         ? 'border-[#186b9c] bg-[#1b2130] text-white ring-2 ring-[#186b9c]/35'
         : 'border-slate-800 bg-[#1b2130] text-white hover:bg-slate-800'}"
@@ -317,20 +342,14 @@
       {/if}
     </button>
 
-    <!-- Import / Export YAML -->
+    <!-- Guide d'impression & formats -->
     <button
       type="button"
-      onclick={onImportYaml}
+      onclick={onOpenHelp}
+      title="Guide d'impression à 100 % et comparatif des formats"
       class="rounded-md border border-slate-300 bg-white px-2.5 py-1.5 text-xs font-semibold text-slate-700 hover:bg-slate-50"
     >
-      ↑ Importer YAML
-    </button>
-    <button
-      type="button"
-      onclick={onExportYaml}
-      class="rounded-md border border-slate-300 bg-white px-2.5 py-1.5 text-xs font-semibold text-slate-700 hover:bg-slate-50"
-    >
-      ↓ Exporter YAML
+      ? Guide
     </button>
 
     <!-- Aperçu & Téléchargement PDF -->

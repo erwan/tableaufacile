@@ -15,6 +15,8 @@
     onToggle: () => void;
     onYamlInput: (text: string) => void;
     onFormatYaml: () => void;
+    onImportYaml: () => void;
+    onExportYaml: () => void;
   }
 
   let {
@@ -27,6 +29,8 @@
     onToggle,
     onYamlInput,
     onFormatYaml,
+    onImportYaml,
+    onExportYaml,
   }: Props = $props();
 
   function loadInitialHeight(): number {
@@ -183,6 +187,20 @@
           </span>
         {/if}
 
+        <button
+          type="button"
+          onclick={onImportYaml}
+          class="rounded border border-slate-600 px-2 py-0.5 text-[11px] font-medium text-slate-300 hover:border-slate-400 hover:text-white"
+        >
+          ↑ Importer
+        </button>
+        <button
+          type="button"
+          onclick={onExportYaml}
+          class="rounded border border-slate-600 px-2 py-0.5 text-[11px] font-medium text-slate-300 hover:border-slate-400 hover:text-white"
+        >
+          ↓ Exporter
+        </button>
         <button
           type="button"
           onclick={onFormatYaml}

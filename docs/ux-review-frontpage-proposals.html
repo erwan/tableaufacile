@@ -1,0 +1,1717 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>TableauFacile — UX Review &amp; Front Page Proposals</title>
+  <style>
+    :root {
+      --bg: #f4f6f9;
+      --surface: #ffffff;
+      --surface-muted: #f8fafc;
+      --border: #dfe3ea;
+      --border-strong: #c5ccd8;
+      --text: #18202c;
+      --text-muted: #5a6578;
+      --accent: #186b9c;
+      --accent-hover: #13567e;
+      --accent-soft: #e6f2f9;
+      --success: #2f8125;
+      --success-soft: #eaf5e8;
+      --warn: #b4690e;
+      --warn-soft: #fef6e4;
+      --danger: #cc0000;
+      --danger-soft: #fdeaea;
+      --code-bg: #1b2130;
+      --code-bar: #141925;
+      --radius: 12px;
+      --radius-sm: 7px;
+      --shadow-sm: 0 1px 2px rgba(15, 23, 42, 0.05);
+      --shadow: 0 8px 26px rgba(15, 23, 42, 0.08);
+      --shadow-lg: 0 18px 42px rgba(15, 23, 42, 0.14);
+      --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+      --font-mono: ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, monospace;
+
+      /* Official etiquettes DIN palette */
+      --c-gris: #666666;
+      --c-bleu: #186b9c;
+      --c-ocre: #e49d21;
+      --c-violet: #772581;
+      --c-rouge: #cc0000;
+      --c-vert: #2f8125;
+      --c-marron: #9c4918;
+      --c-orange: #ff7100;
+      --c-bleuvert: #2dacb7;
+    }
+
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      font-family: var(--font-sans);
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.55;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* Sticky report nav */
+    .report-nav {
+      position: sticky;
+      top: 0;
+      z-index: 60;
+      background: rgba(255, 255, 255, 0.92);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--border);
+    }
+    .report-nav-inner {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 11px 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+    .report-brand {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-weight: 800;
+      font-size: 14.5px;
+      color: var(--accent);
+      text-decoration: none;
+    }
+    .report-brand small {
+      font-weight: 600;
+      color: var(--text-muted);
+      font-size: 12px;
+    }
+    .report-links {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+    .report-links a {
+      text-decoration: none;
+      font-size: 12.5px;
+      font-weight: 600;
+      color: var(--text-muted);
+      padding: 5px 10px;
+      border-radius: 6px;
+      transition: background 0.15s, color 0.15s;
+    }
+    .report-links a:hover {
+      background: var(--accent-soft);
+      color: var(--accent);
+    }
+
+    .container {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 32px 24px 84px;
+    }
+
+    /* Report Header */
+    .report-hero {
+      margin-bottom: 32px;
+    }
+    .eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--accent);
+      background: var(--accent-soft);
+      padding: 4px 10px;
+      border-radius: 999px;
+      margin-bottom: 10px;
+    }
+    .report-hero h1 {
+      margin: 0 0 8px;
+      font-size: 28px;
+      letter-spacing: -0.025em;
+      line-height: 1.2;
+    }
+    .report-hero p {
+      margin: 0;
+      color: var(--text-muted);
+      font-size: 15px;
+      max-width: 820px;
+    }
+
+    /* Section Headings */
+    .section {
+      margin-bottom: 42px;
+    }
+    .section-title {
+      font-size: 20px;
+      margin: 0 0 6px;
+      letter-spacing: -0.015em;
+    }
+    .section-sub {
+      margin: 0 0 18px;
+      color: var(--text-muted);
+      font-size: 14px;
+      max-width: 800px;
+    }
+
+    /* Audit Grid */
+    .audit-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(310px, 1fr));
+      gap: 16px;
+    }
+    .audit-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 18px 20px;
+      box-shadow: var(--shadow-sm);
+    }
+    .audit-card.issue {
+      border-left: 4px solid var(--warn);
+    }
+    .audit-card.critical {
+      border-left: 4px solid var(--danger);
+    }
+    .audit-card.good {
+      border-left: 4px solid var(--success);
+    }
+    .audit-tag {
+      display: inline-block;
+      font-size: 10.5px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      padding: 2px 8px;
+      border-radius: 999px;
+      margin-bottom: 8px;
+    }
+    .tag-critical { background: var(--danger-soft); color: var(--danger); }
+    .tag-warn { background: var(--warn-soft); color: var(--warn); }
+    .tag-good { background: var(--success-soft); color: var(--success); }
+    .audit-card h3 {
+      margin: 0 0 6px;
+      font-size: 15px;
+    }
+    .audit-card p {
+      margin: 0;
+      font-size: 13.5px;
+      color: var(--text-muted);
+    }
+    .audit-card code {
+      font-family: var(--font-mono);
+      font-size: 12px;
+      background: #f1f5f9;
+      padding: 1px 5px;
+      border-radius: 4px;
+      color: var(--text);
+    }
+
+    /* Proposal wrapper */
+    .proposal {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 24px 26px;
+      margin-bottom: 32px;
+      box-shadow: var(--shadow);
+    }
+    .proposal.recommended {
+      border: 2px solid var(--accent);
+    }
+    .proposal-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 14px;
+      margin-bottom: 16px;
+      flex-wrap: wrap;
+    }
+    .proposal-head h2 {
+      margin: 0 0 4px;
+      font-size: 19px;
+      letter-spacing: -0.015em;
+    }
+    .proposal-head p {
+      margin: 0;
+      color: var(--text-muted);
+      font-size: 13.5px;
+      max-width: 780px;
+    }
+    .badge {
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      padding: 4px 10px;
+      border-radius: 999px;
+      white-space: nowrap;
+    }
+    .badge-rec { background: var(--accent-soft); color: var(--accent); }
+    .badge-alt { background: #eef1f5; color: var(--text-muted); }
+
+    /* Browser mockup frame */
+    .browser {
+      border: 1px solid var(--border-strong);
+      border-radius: 12px;
+      overflow: hidden;
+      background: #ffffff;
+      box-shadow: 0 10px 28px rgba(15, 23, 42, 0.08);
+    }
+    .browser-bar {
+      background: #eef2f6;
+      border-bottom: 1px solid var(--border);
+      padding: 8px 14px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    .dots {
+      display: flex;
+      gap: 6px;
+    }
+    .dots span {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: #cbd5e1;
+    }
+    .dots span:nth-child(1) { background: #f87171; }
+    .dots span:nth-child(2) { background: #fbbf24; }
+    .dots span:nth-child(3) { background: #4ade80; }
+    .url-bar {
+      flex: 1;
+      max-width: 440px;
+      background: #ffffff;
+      border: 1px solid #d5dce6;
+      border-radius: 6px;
+      padding: 3px 10px;
+      font-family: var(--font-mono);
+      font-size: 11.5px;
+      color: #475569;
+    }
+    .url-bar strong { color: var(--text); }
+
+    /* Mockup interactive view switcher */
+    .view-tabs {
+      display: inline-flex;
+      background: #eef2f6;
+      padding: 3px;
+      border-radius: 8px;
+      margin-bottom: 14px;
+      gap: 3px;
+    }
+    .view-tab {
+      border: 0;
+      background: transparent;
+      padding: 6px 12px;
+      border-radius: 6px;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text-muted);
+      cursor: pointer;
+      font-family: inherit;
+    }
+    .view-tab.active {
+      background: #ffffff;
+      color: var(--text);
+      box-shadow: var(--shadow-sm);
+    }
+
+    /* ============================================================
+       SHARED MOCKUP UI PRIMITIVES (French app UI)
+       ============================================================ */
+    .app-nav {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 12px 24px;
+      border-bottom: 1px solid #e2e8f0;
+      background: #ffffff;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    .app-logo {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-weight: 800;
+      font-size: 14.5px;
+      color: var(--accent);
+    }
+    .app-nav-links {
+      display: flex;
+      align-items: center;
+      gap: 18px;
+      font-size: 12.5px;
+      font-weight: 600;
+      color: #475569;
+    }
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      border-radius: 7px;
+      padding: 7px 14px;
+      font-size: 12.5px;
+      font-weight: 600;
+      border: 1px solid transparent;
+      cursor: default;
+      line-height: 1.2;
+    }
+    .btn-primary {
+      background: var(--accent);
+      color: #ffffff;
+      box-shadow: 0 1px 2px rgba(24, 107, 156, 0.25);
+    }
+    .btn-secondary {
+      background: #ffffff;
+      color: #334155;
+      border-color: #cbd5e1;
+    }
+    .btn-ghost {
+      background: #f1f5f9;
+      color: #334155;
+    }
+    .btn-sm {
+      padding: 5px 10px;
+      font-size: 11.5px;
+    }
+
+    /* DIN label strip mockup */
+    .din-strip-wrap {
+      background: #ffffff;
+      border: 1px dashed #94a3b8;
+      border-radius: 8px;
+      padding: 12px 14px 10px;
+      display: inline-block;
+      box-shadow: 0 4px 14px rgba(15, 23, 42, 0.06);
+      max-width: 100%;
+      overflow-x: auto;
+    }
+    .din-strip {
+      display: flex;
+      align-items: stretch;
+    }
+    .din-mod {
+      width: 66px;
+      border-top: 1.5px solid #1e293b;
+      border-right: 1px solid #e2e8f0;
+      display: flex;
+      flex-direction: column;
+      text-align: center;
+      background: #ffffff;
+      flex-shrink: 0;
+    }
+    .din-mod:first-child { border-left: 1px solid #e2e8f0; }
+    .din-mod.w2 { width: 132px; }
+    .din-icon {
+      height: 34px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #0f172a;
+    }
+    .din-icon svg {
+      width: 22px;
+      height: 22px;
+      fill: currentColor;
+    }
+    .din-label {
+      height: 24px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 8.5px;
+      font-weight: 600;
+      color: #0f172a;
+      padding: 0 3px;
+      line-height: 1.1;
+    }
+    .din-loc {
+      height: 36px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 9px;
+      font-weight: 700;
+      color: #ffffff;
+      padding: 0 4px;
+      line-height: 1.15;
+      border-right: 1px solid rgba(255,255,255,0.7);
+    }
+    .din-ruler {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-top: 8px;
+      font-family: var(--font-mono);
+      font-size: 10px;
+      color: #64748b;
+    }
+    .din-ruler-tick {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      color: var(--accent);
+      font-weight: 700;
+    }
+
+    /* ============================================================
+       PROPOSAL A: DEDICATED FRONT PAGE
+       ============================================================ */
+    .fp-resume-bar {
+      background: #e6f2f9;
+      border-bottom: 1px solid #bcd9eb;
+      padding: 9px 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      font-size: 12px;
+      color: #0f4c70;
+    }
+    .fp-hero {
+      padding: 36px 28px 30px;
+      background: linear-gradient(180deg, #f8fafc 0%, #ffffff 100%);
+      border-bottom: 1px solid #e2e8f0;
+      display: grid;
+      grid-template-columns: 1.15fr 1fr;
+      gap: 28px;
+      align-items: center;
+    }
+    @media (max-width: 900px) {
+      .fp-hero { grid-template-columns: 1fr; }
+    }
+    .fp-hero h3 {
+      margin: 0 0 10px;
+      font-size: 26px;
+      line-height: 1.18;
+      letter-spacing: -0.025em;
+      color: #0f172a;
+    }
+    .fp-hero p {
+      margin: 0 0 18px;
+      font-size: 13.5px;
+      color: #475569;
+    }
+    .fp-cta-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 16px;
+    }
+    .trust-pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      font-size: 11px;
+      color: #475569;
+    }
+    .trust-pills span {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      background: #f1f5f9;
+      padding: 3px 8px;
+      border-radius: 999px;
+      font-weight: 600;
+    }
+    .fp-section {
+      padding: 26px 28px;
+      border-bottom: 1px solid #e2e8f0;
+    }
+    .fp-section-head {
+      margin-bottom: 16px;
+    }
+    .fp-section-head h4 {
+      margin: 0 0 3px;
+      font-size: 16px;
+      color: #0f172a;
+    }
+    .fp-section-head p {
+      margin: 0;
+      font-size: 12.5px;
+      color: #64748b;
+    }
+    .steps-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 14px;
+    }
+    @media (max-width: 760px) {
+      .steps-grid { grid-template-columns: 1fr; }
+    }
+    .step-card {
+      background: #f8fafc;
+      border: 1px solid #e2e8f0;
+      border-radius: 10px;
+      padding: 14px 16px;
+    }
+    .step-num {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      background: var(--accent);
+      color: #ffffff;
+      font-size: 12px;
+      font-weight: 800;
+      margin-bottom: 8px;
+    }
+    .step-card h5 {
+      margin: 0 0 4px;
+      font-size: 13px;
+      color: #0f172a;
+    }
+    .step-card p {
+      margin: 0;
+      font-size: 12px;
+      color: #475569;
+    }
+
+    /* Format guide cards */
+    .formats-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 12px;
+    }
+    @media (max-width: 900px) {
+      .formats-grid { grid-template-columns: repeat(2, 1fr); }
+    }
+    .fmt-card {
+      border: 1px solid #e2e8f0;
+      border-radius: 10px;
+      padding: 13px;
+      background: #ffffff;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .fmt-card.popular {
+      border-color: var(--accent);
+      background: #fafdff;
+      box-shadow: 0 0 0 1px rgba(24, 107, 156, 0.15);
+    }
+    .fmt-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+    }
+    .fmt-head strong {
+      font-size: 14px;
+      color: #0f172a;
+    }
+    .fmt-pill {
+      font-size: 10px;
+      font-weight: 700;
+      padding: 2px 6px;
+      border-radius: 999px;
+      background: var(--accent-soft);
+      color: var(--accent);
+    }
+    .fmt-preview {
+      height: 76px;
+      display: flex;
+      align-items: flex-end;
+      justify-content: center;
+      background: #f8fafc;
+      border-radius: 6px;
+      padding: 8px;
+    }
+    .mini-mod {
+      width: 56px;
+      border: 1px solid #334155;
+      background: #ffffff;
+      display: flex;
+      flex-direction: column;
+      text-align: center;
+      font-size: 7.5px;
+      line-height: 1.05;
+    }
+    .fmt-desc {
+      font-size: 11.5px;
+      color: #475569;
+      margin: 0;
+    }
+    .fmt-meta {
+      font-family: var(--font-mono);
+      font-size: 10.5px;
+      color: #64748b;
+    }
+
+    /* Power-user YAML footer strip */
+    .fp-yaml-strip {
+      background: var(--code-bg);
+      color: #e2e8f0;
+      padding: 18px 28px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+    .fp-yaml-strip h5 {
+      margin: 0 0 3px;
+      font-size: 13.5px;
+      color: #ffffff;
+    }
+    .fp-yaml-strip p {
+      margin: 0;
+      font-size: 12px;
+      color: #94a3b8;
+    }
+
+    /* ============================================================
+       PROPOSAL B: EDITOR WITH WELCOME MODAL
+       ============================================================ */
+    .editor-backdrop {
+      position: relative;
+      background: #f1f5f9;
+      min-height: 440px;
+      overflow: hidden;
+    }
+    .editor-dimmed {
+      filter: blur(1.5px);
+      opacity: 0.45;
+      pointer-events: none;
+      user-select: none;
+    }
+    .modal-overlay {
+      position: absolute;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.42);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+    .welcome-modal {
+      background: #ffffff;
+      border-radius: 14px;
+      max-width: 640px;
+      width: 100%;
+      box-shadow: var(--shadow-lg);
+      overflow: hidden;
+      border: 1px solid #e2e8f0;
+    }
+    .wm-head {
+      padding: 18px 22px 14px;
+      border-bottom: 1px solid #e2e8f0;
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 12px;
+    }
+    .wm-head h3 {
+      margin: 0 0 3px;
+      font-size: 17px;
+      color: #0f172a;
+    }
+    .wm-head p {
+      margin: 0;
+      font-size: 12.5px;
+      color: #64748b;
+    }
+    .wm-body {
+      padding: 18px 22px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+    .wm-choices {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+    }
+    @media (max-width: 640px) {
+      .wm-choices { grid-template-columns: 1fr; }
+    }
+    .wm-choice {
+      border: 1px solid #cbd5e1;
+      border-radius: 9px;
+      padding: 12px;
+      background: #f8fafc;
+      text-align: left;
+    }
+    .wm-choice.primary {
+      border-color: var(--accent);
+      background: #f0f8fd;
+    }
+    .wm-choice strong {
+      display: block;
+      font-size: 12.5px;
+      color: #0f172a;
+      margin-bottom: 3px;
+    }
+    .wm-choice span {
+      font-size: 11px;
+      color: #64748b;
+    }
+    .wm-tip {
+      background: #fef6e4;
+      border: 1px solid #f5d694;
+      border-radius: 8px;
+      padding: 10px 12px;
+      font-size: 11.5px;
+      color: #7c4a03;
+    }
+    .wm-foot {
+      padding: 12px 22px;
+      background: #f8fafc;
+      border-top: 1px solid #e2e8f0;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 11.5px;
+      color: #64748b;
+    }
+
+    /* ============================================================
+       PROPOSAL C: COMPACT EDITOR BANNER + HELP DRAWER
+       ============================================================ */
+    .editor-topbar {
+      background: #ffffff;
+      border-bottom: 1px solid #e2e8f0;
+      padding: 8px 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+      font-size: 11.5px;
+    }
+    .tb-group {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+    .tb-pill {
+      border: 1px solid #cbd5e1;
+      background: #f8fafc;
+      border-radius: 6px;
+      padding: 4px 9px;
+      font-weight: 600;
+      color: #334155;
+      font-size: 11.5px;
+    }
+    .tb-seg {
+      display: inline-flex;
+      background: #f1f5f9;
+      border: 1px solid #e2e8f0;
+      border-radius: 6px;
+      padding: 2px;
+      gap: 2px;
+    }
+    .tb-seg span {
+      padding: 3px 7px;
+      border-radius: 4px;
+      font-size: 11px;
+      font-weight: 600;
+      color: #475569;
+    }
+    .tb-seg span.active {
+      background: #ffffff;
+      color: #0f172a;
+      box-shadow: var(--shadow-sm);
+    }
+    .intro-banner {
+      background: linear-gradient(90deg, #e6f2f9 0%, #f0f8fd 100%);
+      border-bottom: 1px solid #bcd9eb;
+      padding: 10px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      font-size: 12px;
+      color: #0f3f5c;
+    }
+    .editor-workspace {
+      display: grid;
+      grid-template-columns: 1fr 240px;
+      background: #f1f5f9;
+      min-height: 250px;
+    }
+    @media (max-width: 760px) {
+      .editor-workspace { grid-template-columns: 1fr; }
+    }
+    .editor-canvas-mock {
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .editor-inspector-mock {
+      background: #ffffff;
+      border-left: 1px solid #e2e8f0;
+      padding: 14px;
+      font-size: 11px;
+      color: #475569;
+    }
+    .mock-field {
+      border: 1px solid #cbd5e1;
+      border-radius: 5px;
+      padding: 5px 8px;
+      background: #ffffff;
+      color: #0f172a;
+      font-size: 11px;
+      margin-top: 4px;
+      margin-bottom: 10px;
+    }
+    .yaml-bar-mock {
+      border-top: 2px solid var(--accent);
+      background: #ffffff;
+      padding: 7px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 11px;
+      color: #64748b;
+    }
+
+    /* Pros / Cons list */
+    .pros-cons {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 14px;
+      margin-top: 16px;
+    }
+    @media (max-width: 680px) {
+      .pros-cons { grid-template-columns: 1fr; }
+    }
+    .pc-box {
+      border-radius: 10px;
+      padding: 13px 16px;
+      font-size: 13px;
+    }
+    .pc-box.pros {
+      background: var(--success-soft);
+      border: 1px solid #c6e3c2;
+    }
+    .pc-box.cons {
+      background: var(--warn-soft);
+      border: 1px solid #f2d89d;
+    }
+    .pc-box h4 {
+      margin: 0 0 6px;
+      font-size: 12px;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+    .pc-box.pros h4 { color: var(--success); }
+    .pc-box.cons h4 { color: var(--warn); }
+    .pc-box ul {
+      margin: 0;
+      padding-left: 18px;
+    }
+    .pc-box li {
+      margin-bottom: 4px;
+      color: var(--text);
+    }
+
+    /* Comparison Table */
+    .table-wrap {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      overflow-x: auto;
+      box-shadow: var(--shadow-sm);
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13px;
+    }
+    th, td {
+      padding: 12px 14px;
+      text-align: left;
+      border-bottom: 1px solid var(--border);
+    }
+    th {
+      background: #f8fafc;
+      font-size: 11.5px;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--text-muted);
+    }
+    tr:last-child td { border-bottom: 0; }
+    .score-good { color: var(--success); font-weight: 700; }
+    .score-mid { color: var(--warn); font-weight: 700; }
+    .score-low { color: var(--danger); font-weight: 700; }
+
+    /* Quick wins grid */
+    .quick-wins {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 14px;
+    }
+    .qw-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px 18px;
+      box-shadow: var(--shadow-sm);
+    }
+    .qw-card h4 {
+      margin: 0 0 6px;
+      font-size: 14px;
+      color: var(--text);
+    }
+    .qw-card p {
+      margin: 0;
+      font-size: 13px;
+      color: var(--text-muted);
+    }
+    .toast-preview {
+      margin-top: 10px;
+      background: #0f172a;
+      color: #f8fafc;
+      border-radius: 8px;
+      padding: 9px 12px;
+      font-size: 11.5px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .hidden { display: none !important; }
+  </style>
+</head>
+<body>
+
+  <nav class="report-nav">
+    <div class="report-nav-inner">
+      <a class="report-brand" href="#top">
+        <span>⚡ TableauFacile</span>
+        <small>UX Review &amp; Front Page Proposals</small>
+      </a>
+      <div class="report-links">
+        <a href="#audit">1. UX Audit</a>
+        <a href="#proposal-a">2. Proposal A (Front Page)</a>
+        <a href="#proposal-b">3. Proposal B (Welcome Modal)</a>
+        <a href="#proposal-c">4. Proposal C (Banner + Guide)</a>
+        <a href="#comparison">5. Comparison</a>
+        <a href="#quick-wins">6. Editor Quick Wins</a>
+      </div>
+    </div>
+  </nav>
+
+  <main class="container" id="top">
+    <header class="report-hero">
+      <div class="eyebrow">UX Review · December 2026</div>
+      <h1>Solving the "Cold Drop into the Editor" Problem</h1>
+      <p>
+        TableauFacile's core editor is fast, tactile, and accurate—but landing directly inside a 4-row sample panel
+        leaves first-time visitors with no context on what the tool does, how to pick a label format, or how to print
+        at exact 18 mm DIN scale. Below is a focused UX review followed by three concrete front-page proposals with
+        interactive mockups.
+      </p>
+    </header>
+
+    <!-- ============================================================
+         SECTION 1: UX AUDIT
+         ============================================================ -->
+    <section class="section" id="audit">
+      <h2 class="section-title">1. Current UX Audit</h2>
+      <p class="section-sub">
+        Reviewed across <code>App.svelte</code>, <code>TopBar.svelte</code>, <code>PanelCanvas.svelte</code>,
+        <code>ModuleInspector.svelte</code>, <code>PdfPreviewModal.svelte</code>, and <code>YamlDrawer.svelte</code>.
+      </p>
+
+      <div class="audit-grid">
+        <div class="audit-card critical">
+          <span class="audit-tag tag-critical">Primary Issue</span>
+          <h3>Cold drop into a dense editor</h3>
+          <p>
+            First-time visitors immediately see 15+ controls (panel switcher, format tabs, YAML toggle, import/export,
+            PDF preview/download, module inspector with 92 icons) with zero explanation of what TableauFacile does,
+            that it's free &amp; 100% local in the browser, or what the physical print-and-cut workflow looks like.
+          </p>
+        </div>
+
+        <div class="audit-card critical">
+          <span class="audit-tag tag-critical">High Friction</span>
+          <h3>Cryptic format picker (<code>1.8cm</code> / <code>3cm</code> / <code>3cm-app</code> / <code>5cm</code>)</h3>
+          <p>
+            The 4 format tabs in <code>TopBar</code> offer no visual preview or guidance on measuring the panel's label
+            slot (e.g., Resi9 / Drivia = 3 cm, shallow window = 1.8 cm, older panels = 5 cm). Users can easily spend
+            15 minutes editing in the wrong format.
+          </p>
+        </div>
+
+        <div class="audit-card critical">
+          <span class="audit-tag tag-critical">Print Failure Risk</span>
+          <h3>"Print at 100%" warning is hidden inside Preview</h3>
+          <p>
+            Printing with "Fit to page" ruins the 18 mm DIN pitch. Today that warning only appears in
+            <code>PdfPreviewModal.svelte</code>. Anyone clicking <strong>🖨 Télécharger PDF</strong> directly from the
+            top bar never sees the 100% scaling rule or paper weight tip (120–160 g/m²).
+          </p>
+        </div>
+
+        <div class="audit-card issue">
+          <span class="audit-tag tag-warn">Visual Noise</span>
+          <h3>TopBar wraps and mixes DIY &amp; power-user actions</h3>
+          <p>
+            <code>TopBar</code> packs 11 control groups in one bar. Having <code>Importer YAML</code>,
+            <code>Exporter YAML</code>, and <code>&lt;/&gt; YAML</code> side-by-side at top level intimidates
+            non-technical homeowners who only want to label their home panel.
+          </p>
+        </div>
+
+        <div class="audit-card issue">
+          <span class="audit-tag tag-warn">Navigation</span>
+          <h3>No Home anchor &amp; no in-editor Help</h3>
+          <p>
+            The <code>⚡ TableauFacile</code> brand in <code>TopBar</code> is static text, and there is no
+            <code>? Aide</code> button to check format dimensions, keyboard shortcuts, or printing steps once inside
+            the editor.
+          </p>
+        </div>
+
+        <div class="audit-card good">
+          <span class="audit-tag tag-good">Strengths to Keep</span>
+          <h3>Fast WYSIWYG canvas, 92 icons &amp; local-first PDF</h3>
+          <p>
+            Direct click-to-edit DIN strips, drag-and-drop reordering, auto icon inference from French labels,
+            <code>localStorage</code> auto-save, and instant client-side PDF generation are genuinely great. Any front
+            page should lead into this editor in 1 click—never slow down returning users.
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============================================================
+         SECTION 2: PROPOSAL A (RECOMMENDED)
+         ============================================================ -->
+    <section class="proposal recommended" id="proposal-a">
+      <div class="proposal-head">
+        <div>
+          <h2>Proposal A — Dedicated Front Page (<code>/</code>) + Clean Editor (<code>/editeur</code>)</h2>
+          <p>
+            A crisp, scannable landing page at <code>/</code> explains the tool, lets users visually compare the 4 DIN
+            formats, and explains the 100% print workflow. Returning users with saved panels see a 1-click resume bar at
+            the top (and can bookmark <code>/editeur</code> directly). Cloudflare Assets already has SPA fallback
+            configured in <code>wrangler.jsonc</code>, so routing works with zero backend changes.
+          </p>
+        </div>
+        <span class="badge badge-rec">Recommended</span>
+      </div>
+
+      <div class="view-tabs" role="tablist" aria-label="Proposal A states">
+        <button class="view-tab active" type="button" onclick="togglePropA('first', this)">
+          First-time visitor view (<code>/</code>)
+        </button>
+        <button class="view-tab" type="button" onclick="togglePropA('returning', this)">
+          Returning user view (with saved panels)
+        </button>
+      </div>
+
+      <div class="browser">
+        <div class="browser-bar">
+          <div class="dots"><span></span><span></span><span></span></div>
+          <div class="url-bar">https://<strong>tableaufacile.caffeinelab.net</strong>/</div>
+        </div>
+
+        <!-- App Navbar -->
+        <div class="app-nav">
+          <div class="app-logo"><span>⚡</span><span>TableauFacile</span></div>
+          <div class="app-nav-links">
+            <span>Comment ça marche</span>
+            <span>Formats DIN</span>
+            <span>Impression</span>
+            <span>YAML / CLI</span>
+            <span class="btn btn-primary btn-sm">Ouvrir l'éditeur →</span>
+          </div>
+        </div>
+
+        <!-- Returning user bar (toggled via JS tab) -->
+        <div class="fp-resume-bar hidden" id="propA-resume">
+          <div>
+            <strong>Bon retour !</strong> Vous avez 2 tableaux enregistrés dans ce navigateur :
+            <strong>Maison principale</strong> (3cm · 4 rangées) · <em>modifié il y a 2 h</em>
+          </div>
+          <div style="display:flex; gap:8px;">
+            <span class="btn btn-primary btn-sm">Reprendre « Maison principale » →</span>
+            <span class="btn btn-secondary btn-sm">Voir mes tableaux (2)</span>
+          </div>
+        </div>
+
+        <!-- Hero -->
+        <div class="fp-hero">
+          <div>
+            <h3>Des étiquettes aux cotes exactes pour votre tableau électrique</h3>
+            <p>
+              Composez vos rangées visuellement avec 92 icônes normalisées, choisissez la hauteur de votre porte-étiquette
+              et téléchargez un PDF A4 prêt à imprimer au pas DIN exact de <strong>18 mm par module</strong>.
+            </p>
+            <div class="fp-cta-row">
+              <span class="btn btn-primary">⚡ Créer mon tableau</span>
+              <span class="btn btn-secondary">Essayer avec un exemple</span>
+              <span class="btn btn-ghost">↑ Importer un .yaml</span>
+            </div>
+            <div class="trust-pills">
+              <span>✓ 100 % gratuit</span>
+              <span>✓ Sans compte</span>
+              <span>✓ Données stockées en local</span>
+              <span>✓ PDF vectoriel A4</span>
+            </div>
+          </div>
+
+          <div style="display:flex; flex-direction:column; align-items:center;">
+            <div class="din-strip-wrap">
+              <div class="din-strip">
+                <!-- Différentiel 2 modules -->
+                <div class="din-mod w2">
+                  <div class="din-icon">
+                    <svg viewBox="0 0 24 24"><path d="M13 3h-2v8H7l5 10v-8h4l-3-10z"/></svg>
+                  </div>
+                  <div class="din-label">Interrupteur différentiel</div>
+                  <div class="din-loc" style="background:var(--c-gris);">Type A<br/>40A 30mA</div>
+                </div>
+                <!-- Plaque cuisson -->
+                <div class="din-mod">
+                  <div class="din-icon">
+                    <svg viewBox="0 0 24 24"><path d="M4 5h16a1 1 0 0 1 1 1v12a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1zm4 3a2 2 0 1 0 0 4 2 2 0 0 0 0-4zm8 0a2 2 0 1 0 0 4 2 2 0 0 0 0-4zm-8 6a1.5 1.5 0 1 0 0 3 1.5 1.5 0 0 0 0-3zm8 0a1.5 1.5 0 1 0 0 3 1.5 1.5 0 0 0 0-3z"/></svg>
+                  </div>
+                  <div class="din-label">Plaque de cuisson</div>
+                  <div class="din-loc" style="background:var(--c-rouge);">Cuisine</div>
+                </div>
+                <!-- Prises -->
+                <div class="din-mod">
+                  <div class="din-icon">
+                    <svg viewBox="0 0 24 24"><path d="M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20zm-3 9a1.5 1.5 0 1 1 0-3 1.5 1.5 0 0 1 0 3zm6 0a1.5 1.5 0 1 1 0-3 1.5 1.5 0 0 1 0 3zm-3 6a2 2 0 0 1-2-2h4a2 2 0 0 1-2 2z"/></svg>
+                  </div>
+                  <div class="din-label">Prises</div>
+                  <div class="din-loc" style="background:var(--c-bleu);">Cuisine<br/>Cellier</div>
+                </div>
+                <!-- Éclairage -->
+                <div class="din-mod">
+                  <div class="din-icon">
+                    <svg viewBox="0 0 24 24"><path d="M12 2a7 7 0 0 0-4 12.74V17a1 1 0 0 0 1 1h6a1 1 0 0 0 1-1v-2.26A7 7 0 0 0 12 2zm-2 18h4v1a1 1 0 0 1-1 1h-2a1 1 0 0 1-1-1v-1z"/></svg>
+                  </div>
+                  <div class="din-label">Éclairage</div>
+                  <div class="din-loc" style="background:var(--c-vert);">Salon</div>
+                </div>
+                <!-- Borne VE -->
+                <div class="din-mod">
+                  <div class="din-icon">
+                    <svg viewBox="0 0 24 24"><path d="M18.92 6.01C18.72 5.42 18.16 5 17.5 5h-11c-.66 0-1.21.42-1.42 1.01L3 12v8a1 1 0 0 0 1 1h1a1 1 0 0 0 1-1v-1h12v1a1 1 0 0 0 1 1h1a1 1 0 0 0 1-1v-8l-2.08-5.99zM6.5 16a1.5 1.5 0 1 1 0-3 1.5 1.5 0 0 1 0 3zm11 0a1.5 1.5 0 1 1 0-3 1.5 1.5 0 0 1 0 3zM5 11l1.5-4.5h11L19 11H5z"/></svg>
+                  </div>
+                  <div class="din-label">Borne VE</div>
+                  <div class="din-loc" style="background:var(--c-violet);">Garage</div>
+                </div>
+              </div>
+              <div class="din-ruler">
+                <span class="din-ruler-tick">↔ 1 module = 18 mm exacts</span>
+                <span>Format 3cm · Repères de coupe inclus</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 3-step How It Works -->
+        <div class="fp-section">
+          <div class="fp-section-head">
+            <h4>Comment ça marche en 3 étapes</h4>
+            <p>De votre tableau électrique au bandeau découpé en moins de 10 minutes.</p>
+          </div>
+          <div class="steps-grid">
+            <div class="step-card">
+              <div class="step-num">1</div>
+              <h5>Mesurez &amp; composez</h5>
+              <p>Mesurez la hauteur du porte-étiquette de votre tableau (souvent 3 cm), puis ajoutez vos disjoncteurs par glisser-déposer.</p>
+            </div>
+            <div class="step-card">
+              <div class="step-num">2</div>
+              <h5>Imprimez en A4 à 100 %</h5>
+              <p>Téléchargez le PDF et imprimez en <strong>A4 paysage à « Taille réelle / 100 % »</strong> (désactivez « Ajuster à la page » pour préserver le pas de 18 mm).</p>
+            </div>
+            <div class="step-card">
+              <div class="step-num">3</div>
+              <h5>Découpez &amp; glissez</h5>
+              <p>Suivez les repères de coupe gris. Conseil : utilisez du papier 120–160 g/m² ou plastifiez la bandelette avant insertion.</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Visual 4-Format Comparison -->
+        <div class="fp-section">
+          <div class="fp-section-head">
+            <h4>Quel format choisir pour votre tableau ?</h4>
+            <p>Cliquez sur un format pour ouvrir l'éditeur directement configuré à la bonne hauteur.</p>
+          </div>
+          <div class="formats-grid">
+            <div class="fmt-card">
+              <div>
+                <div class="fmt-head">
+                  <strong>1.8 cm</strong>
+                  <span class="fmt-meta">18 mm</span>
+                </div>
+                <div class="fmt-preview">
+                  <div class="mini-mod">
+                    <div style="height:22px;display:flex;align-items:center;justify-content:center;">🔌</div>
+                    <div style="height:18px;background:var(--c-bleu);color:#fff;font-weight:700;display:flex;align-items:center;justify-content:center;">Prises</div>
+                  </div>
+                </div>
+                <p class="fmt-desc" style="margin-top:8px;">Porte-étiquettes fins. La couleur passe sur le libellé.</p>
+              </div>
+              <span class="btn btn-secondary btn-sm" style="justify-content:center;">Démarrer en 1.8cm →</span>
+            </div>
+
+            <div class="fmt-card popular">
+              <div>
+                <div class="fmt-head">
+                  <strong>3 cm</strong>
+                  <span class="fmt-pill">Le plus courant</span>
+                </div>
+                <div class="fmt-preview">
+                  <div class="mini-mod">
+                    <div style="height:18px;display:flex;align-items:center;justify-content:center;">🔌</div>
+                    <div style="height:14px;display:flex;align-items:center;justify-content:center;">Prises</div>
+                    <div style="height:24px;background:var(--c-bleu);color:#fff;font-weight:700;display:flex;align-items:center;justify-content:center;">Cuisine</div>
+                  </div>
+                </div>
+                <p class="fmt-desc" style="margin-top:8px;">Tableaux modernes (Schneider Resi9, Legrand Drivia, Lexman).</p>
+              </div>
+              <span class="btn btn-primary btn-sm" style="justify-content:center;">Démarrer en 3cm →</span>
+            </div>
+
+            <div class="fmt-card">
+              <div>
+                <div class="fmt-head">
+                  <strong>3 cm Appareil</strong>
+                  <span class="fmt-meta">30 mm</span>
+                </div>
+                <div class="fmt-preview">
+                  <div class="mini-mod">
+                    <div style="height:34px;font-size:15px;display:flex;align-items:center;justify-content:center;">🔌</div>
+                    <div style="height:22px;display:flex;align-items:center;justify-content:center;font-weight:600;">Prises</div>
+                  </div>
+                </div>
+                <p class="fmt-desc" style="margin-top:8px;">Tableaux 3 cm avec grande icône très lisible, sans bandeau pièce.</p>
+              </div>
+              <span class="btn btn-secondary btn-sm" style="justify-content:center;">Démarrer en 3cm-app →</span>
+            </div>
+
+            <div class="fmt-card">
+              <div>
+                <div class="fmt-head">
+                  <strong>5 cm</strong>
+                  <span class="fmt-meta">50 mm</span>
+                </div>
+                <div class="fmt-preview">
+                  <div class="mini-mod">
+                    <div style="height:24px;font-size:13px;display:flex;align-items:center;justify-content:center;">🔌</div>
+                    <div style="height:14px;display:flex;align-items:center;justify-content:center;">Prises</div>
+                    <div style="height:28px;background:var(--c-bleu);color:#fff;font-weight:700;display:flex;align-items:center;justify-content:center;">Cuisine</div>
+                  </div>
+                </div>
+                <p class="fmt-desc" style="margin-top:8px;">Anciens tableaux à grand porte-étiquette (confort de lecture max).</p>
+              </div>
+              <span class="btn btn-secondary btn-sm" style="justify-content:center;">Démarrer en 5cm →</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Power-user / YAML / CLI strip -->
+        <div class="fp-yaml-strip">
+          <div>
+            <h5>&lt;/&gt; Mode avancé : YAML bidirectionnel &amp; CLI open-source</h5>
+            <p>Déposez un fichier <code>.yaml</code> dans l'éditeur, versionnez votre tableau dans Git, ou générez vos PDF en ligne de commande.</p>
+          </div>
+          <div style="display:flex; gap:8px;">
+            <span class="btn btn-secondary btn-sm" style="background:#263044;color:#fff;border-color:#3b4963;">Importer un .yaml</span>
+            <span class="btn btn-secondary btn-sm" style="background:transparent;color:#cbd5e1;border-color:#3b4963;">Documentation GitHub ↗</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="pros-cons">
+        <div class="pc-box pros">
+          <h4>Pros</h4>
+          <ul>
+            <li>Immediate clarity when shared on forums, search results, or word-of-mouth.</li>
+            <li>Visually teaches the 4 formats <em>before</em> the user starts editing—each card doubles as a direct launcher.</li>
+            <li>Surfaces the 100% print rule and local-only privacy up front without cluttering the editor.</li>
+            <li>Returning users get a 1-click resume bar (or bookmark <code>/editeur</code> directly).</li>
+          </ul>
+        </div>
+        <div class="pc-box cons">
+          <h4>Trade-offs</h4>
+          <ul>
+            <li>Adds 1 click between landing on <code>/</code> and editing (mitigated by bookmarkable <code>/editeur</code> and the resume bar).</li>
+            <li>Requires lightweight client-side routing (simple <code>window.location.pathname</code> / History API in <code>App.svelte</code>—no heavy router needed).</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============================================================
+         SECTION 3: PROPOSAL B (WELCOME MODAL OVER EDITOR)
+         ============================================================ -->
+    <section class="proposal" id="proposal-b">
+      <div class="proposal-head">
+        <div>
+          <h2>Proposal B — Editor-First with a First-Visit "Quick-Start" Modal</h2>
+          <p>
+            Keep the app as a single-screen editor with no routes. On first visit (tracked via <code>localStorage</code>),
+            show a centered orientation modal over the dimmed canvas so users pick a starting point and see the 100%
+            print rule. Re-openable anytime from a <code>? Aide</code> button in the top bar.
+          </p>
+        </div>
+        <span class="badge badge-alt">Alternative 1 · Low Effort</span>
+      </div>
+
+      <div class="browser">
+        <div class="browser-bar">
+          <div class="dots"><span></span><span></span><span></span></div>
+          <div class="url-bar">https://<strong>tableaufacile.caffeinelab.net</strong>/</div>
+        </div>
+
+        <div class="editor-backdrop">
+          <!-- Dimmed editor behind -->
+          <div class="editor-dimmed">
+            <div class="editor-topbar">
+              <div class="tb-group">
+                <strong style="color:var(--accent);">⚡ TableauFacile</strong>
+                <span class="tb-pill">Exemple complet (3cm) ▾</span>
+                <span style="color:var(--success);font-weight:600;">● Enregistré</span>
+              </div>
+              <div class="tb-group">
+                <div class="tb-seg"><span>1.8cm</span><span class="active">3cm</span><span>3cm-app</span><span>5cm</span></div>
+                <span class="btn btn-primary btn-sm">🖨 Télécharger PDF</span>
+              </div>
+            </div>
+            <div class="editor-workspace" style="min-height:390px;">
+              <div class="editor-canvas-mock">
+                <div style="font-size:12px;font-weight:700;">Rangée 1 · 13 modules (234 mm)</div>
+                <div class="din-strip-wrap">
+                  <div class="din-strip">
+                    <div class="din-mod w2"><div class="din-icon">⚡</div><div class="din-label">Inter. diff.</div><div class="din-loc" style="background:var(--c-gris);">Type A</div></div>
+                    <div class="din-mod"><div class="din-icon">🍳</div><div class="din-label">Plaque</div><div class="din-loc" style="background:var(--c-rouge);">Cuisine</div></div>
+                    <div class="din-mod"><div class="din-icon">🔌</div><div class="din-label">Prises</div><div class="din-loc" style="background:var(--c-bleu);">Salon</div></div>
+                    <div class="din-mod"><div class="din-icon">💡</div><div class="din-label">Éclairage</div><div class="din-loc" style="background:var(--c-vert);">Chambre</div></div>
+                  </div>
+                </div>
+              </div>
+              <div class="editor-inspector-mock">
+                <strong>Module R1 · #1</strong>
+                <div class="mock-field">Interrupteur différentiel</div>
+                <div class="mock-field">Type A 40A 30mA</div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Centered Welcome Modal -->
+          <div class="modal-overlay">
+            <div class="welcome-modal">
+              <div class="wm-head">
+                <div>
+                  <h3>⚡ Bienvenue sur TableauFacile</h3>
+                  <p>Créez et imprimez des étiquettes au pas DIN exact (18 mm) pour votre tableau électrique — gratuit et 100 % local.</p>
+                </div>
+                <span style="color:#94a3b8;font-size:16px;font-weight:700;">✕</span>
+              </div>
+              <div class="wm-body">
+                <div>
+                  <div style="font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:0.04em;color:#64748b;margin-bottom:8px;">
+                    Comment souhaitez-vous démarrer ?
+                  </div>
+                  <div class="wm-choices">
+                    <div class="wm-choice primary">
+                      <strong>📋 Modifier l'exemple</strong>
+                      <span>4 rangées complètes (format 3cm) prêtes à adapter.</span>
+                    </div>
+                    <div class="wm-choice">
+                      <strong>✨ Tableau vierge</strong>
+                      <span>Choisir votre format (1.8cm, 3cm, 5cm) et partir de zéro.</span>
+                    </div>
+                    <div class="wm-choice">
+                      <strong>📄 Importer un .yaml</strong>
+                      <span>Charger un fichier existant ou glisser-déposer.</span>
+                    </div>
+                  </div>
+                </div>
+
+                <div class="wm-tip">
+                  <strong>🖨 Astuce impression :</strong> Imprimez toujours le PDF en <strong>A4 paysage à 100 % (« Taille réelle »)</strong> pour que chaque module mesure exactement 18 mm.
+                </div>
+              </div>
+              <div class="wm-foot">
+                <span>☑ Ne plus afficher automatiquement</span>
+                <span class="btn btn-primary btn-sm">Commencer →</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="pros-cons">
+        <div class="pc-box pros">
+          <h4>Pros</h4>
+          <ul>
+            <li>Zero routing changes; smallest implementation footprint (one Svelte modal component).</li>
+            <li>Returning users land straight in their last edited panel with zero friction.</li>
+            <li>Resolves the "should I edit over the sample?" ambiguity immediately.</li>
+          </ul>
+        </div>
+        <div class="pc-box cons">
+          <h4>Trade-offs</h4>
+          <ul>
+            <li>Feels like a popup to dismiss rather than a real product front page.</li>
+            <li>Too cramped for a rich visual comparison of the 4 formats (<code>1.8cm</code> vs <code>3cm</code> vs <code>3cm-app</code> vs <code>5cm</code>) and print tips.</li>
+            <li>Weak for SEO and sharing links—previewing the site still looks like a cold app behind a modal.</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============================================================
+         SECTION 4: PROPOSAL C (DISMISSIBLE BANNER + GUIDE BELOW)
+         ============================================================ -->
+    <section class="proposal" id="proposal-c">
+      <div class="proposal-head">
+        <div>
+          <h2>Proposal C — Compact Intro Banner Inside the Editor + Slide-Over Help Guide</h2>
+          <p>
+            Stay directly in the editor, but add a slim dismissible orientation strip under the top bar explaining what
+            the tool does, paired with a dedicated <strong>? Guide &amp; Formats</strong> drawer for measuring your
+            panel and printing at 100%.
+          </p>
+        </div>
+        <span class="badge badge-alt">Alternative 2 · Zero-Click Entry</span>
+      </div>
+
+      <div class="browser">
+        <div class="browser-bar">
+          <div class="dots"><span></span><span></span><span></span></div>
+          <div class="url-bar">https://<strong>tableaufacile.caffeinelab.net</strong>/</div>
+        </div>
+
+        <div class="editor-topbar">
+          <div class="tb-group">
+            <strong style="color:var(--accent);font-size:13.5px;">⚡ TableauFacile</strong>
+            <span class="tb-pill">Exemple complet (3cm) ▾</span>
+            <span style="color:var(--success);font-weight:600;">● Enregistré</span>
+          </div>
+          <div class="tb-group">
+            <div class="tb-seg"><span>1.8cm</span><span class="active">3cm</span><span>3cm-app</span><span>5cm</span></div>
+            <span class="tb-pill" style="background:var(--accent-soft);color:var(--accent);border-color:#9cc7e0;">? Guide &amp; Formats</span>
+            <span class="btn btn-secondary btn-sm">Aperçu PDF</span>
+            <span class="btn btn-primary btn-sm">🖨 Télécharger PDF</span>
+          </div>
+        </div>
+
+        <div class="intro-banner">
+          <div>
+            <strong>Créez vos étiquettes de tableau électrique au pas DIN 18 mm :</strong>
+            cliquez sur un module pour l'éditer, choisissez votre format (3 cm par défaut), puis imprimez en A4 paysage à 100 %.
+            <span style="text-decoration:underline;font-weight:600;margin-left:6px;">Comment mesurer mon tableau ?</span>
+          </div>
+          <div style="display:flex;align-items:center;gap:8px;">
+            <span class="btn btn-secondary btn-sm">Partir d'un tableau vierge</span>
+            <span style="color:#64748b;font-weight:700;padding:0 4px;">✕</span>
+          </div>
+        </div>
+
+        <div class="editor-workspace">
+          <div class="editor-canvas-mock">
+            <div style="display:flex;justify-content:space-between;font-size:11.5px;color:#475569;">
+              <strong>Rangée 1 · 13 / 13 modules (234 mm)</strong>
+              <span>Glisser-déposer pour réordonner</span>
+            </div>
+            <div class="din-strip-wrap">
+              <div class="din-strip">
+                <div class="din-mod w2"><div class="din-icon">⚡</div><div class="din-label">Inter. diff.</div><div class="din-loc" style="background:var(--c-gris);">Type A 30mA</div></div>
+                <div class="din-mod"><div class="din-icon">🍳</div><div class="din-label">Plaque</div><div class="din-loc" style="background:var(--c-rouge);">Cuisine</div></div>
+                <div class="din-mod"><div class="din-icon">🔌</div><div class="din-label">Prises</div><div class="din-loc" style="background:var(--c-bleu);">Cuisine</div></div>
+                <div class="din-mod"><div class="din-icon">💡</div><div class="din-label">Éclairage</div><div class="din-loc" style="background:var(--c-vert);">Salon</div></div>
+                <div class="din-mod"><div class="din-icon">🔥</div><div class="din-label">Chauffage</div><div class="din-loc" style="background:var(--c-orange);">Séjour</div></div>
+              </div>
+            </div>
+          </div>
+
+          <div class="editor-inspector-mock">
+            <div style="font-weight:700;color:#0f172a;margin-bottom:8px;">Module R1 · #1</div>
+            <div>Libellé</div>
+            <div class="mock-field">Interrupteur différentiel</div>
+            <div>Emplacement</div>
+            <div class="mock-field">Type A 30mA</div>
+            <div>Couleur</div>
+            <div style="display:flex;gap:4px;margin-top:4px;">
+              <span style="width:16px;height:16px;border-radius:4px;background:var(--c-gris);"></span>
+              <span style="width:16px;height:16px;border-radius:4px;background:var(--c-bleu);"></span>
+              <span style="width:16px;height:16px;border-radius:4px;background:var(--c-rouge);"></span>
+              <span style="width:16px;height:16px;border-radius:4px;background:var(--c-vert);"></span>
+              <span style="width:16px;height:16px;border-radius:4px;background:var(--c-orange);"></span>
+            </div>
+          </div>
+        </div>
+
+        <div class="yaml-bar-mock">
+          <span style="font-family:var(--font-mono);">format: 3cm · 4 rangées · 52 modules</span>
+          <span style="background:var(--accent-soft);color:var(--accent);padding:2px 10px;border-radius:999px;font-weight:700;">▲ Afficher le code YAML</span>
+          <span style="color:var(--success);font-weight:600;">✓ YAML valide</span>
+        </div>
+      </div>
+
+      <div class="pros-cons">
+        <div class="pc-box pros">
+          <h4>Pros</h4>
+          <ul>
+            <li>Zero clicks to start editing—no modal blocking the canvas.</li>
+            <li>Preserves the full-viewport <code>h-full</code> editor layout cleanly.</li>
+          </ul>
+        </div>
+        <div class="pc-box cons">
+          <h4>Trade-offs</h4>
+          <ul>
+            <li>Adds yet another horizontal bar above the canvas (TopBar + Intro Banner + Panel Meta bar + Warnings + YamlDrawer handle = 5 bars!).</li>
+            <li>A 2-line banner still doesn't give enough breathing room to visually show the 4 formats or sell the product to a newcomer.</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============================================================
+         SECTION 5: COMPARISON MATRIX
+         ============================================================ -->
+    <section class="section" id="comparison">
+      <h2 class="section-title">5. Side-by-Side Comparison</h2>
+      <p class="section-sub">
+        How the three approaches compare on the criteria that matter most for TableauFacile.
+      </p>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Criterion</th>
+              <th>Proposal A · Front Page (<code>/</code> + <code>/editeur</code>)</th>
+              <th>Proposal B · Welcome Modal</th>
+              <th>Proposal C · Top Banner + Guide</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>First-time clarity &amp; trust</strong></td>
+              <td class="score-good">Excellent — full value prop, visual strip, privacy pills</td>
+              <td class="score-mid">Good — clear, but feels like an interruptive popup</td>
+              <td class="score-low">Limited — squeezed into 2 lines above a dense UI</td>
+            </tr>
+            <tr>
+              <td><strong>Format education (<code>1.8cm</code>…<code>5cm</code>)</strong></td>
+              <td class="score-good">Excellent — 4 visual cards that launch the chosen format</td>
+              <td class="score-mid">Moderate — tight space inside a modal</td>
+              <td class="score-low">Hidden behind a secondary button</td>
+            </tr>
+            <tr>
+              <td><strong>Returning-user speed</strong></td>
+              <td class="score-good">1-click resume bar (or direct <code>/editeur</code> bookmark)</td>
+              <td class="score-good">Instant (modal auto-suppressed via localStorage)</td>
+              <td class="score-good">Instant (banner dismissed via localStorage)</td>
+            </tr>
+            <tr>
+              <td><strong>SEO &amp; forum shareability</strong></td>
+              <td class="score-good">Strong — real headlines, French copy, clear landing</td>
+              <td class="score-low">Weak — looks like a raw tool behind a modal</td>
+              <td class="score-low">Weak — no landing page content</td>
+            </tr>
+            <tr>
+              <td><strong>Editor cleanliness</strong></td>
+              <td class="score-good">100% uncluttered — docs live on <code>/</code></td>
+              <td class="score-good">Uncluttered once dismissed</td>
+              <td class="score-mid">Adds vertical chrome until dismissed</td>
+            </tr>
+            <tr>
+              <td><strong>Implementation effort</strong></td>
+              <td class="score-mid">Medium (~1 day, 2 new Svelte components + History API)</td>
+              <td class="score-good">Small (~2–3 hours, 1 modal component)</td>
+              <td class="score-good">Small (~2–3 hours, banner + drawer)</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- ============================================================
+         SECTION 6: COMPANION EDITOR UX QUICK WINS
+         ============================================================ -->
+    <section class="section" id="quick-wins">
+      <h2 class="section-title">6. Recommended Companion Quick Wins (Inside the Editor)</h2>
+      <p class="section-sub">
+        Regardless of which option you pick, these 4 small tweaks resolve the remaining friction found during the audit.
+      </p>
+
+      <div class="quick-wins">
+        <div class="qw-card">
+          <h4>1. Clickable Brand + <code>? Guide</code> Button</h4>
+          <p>
+            Make <code>⚡ TableauFacile</code> navigate back to <code>/</code> (preserving all unsaved/auto-saved work),
+            and add a compact <code>?</code> button in <code>TopBar</code> opening a quick modal with format heights
+            and the 100% print checklist.
+          </p>
+        </div>
+
+        <div class="qw-card">
+          <h4>2. Post-Download Print Reminder Toast</h4>
+          <p>
+            When clicking <strong>🖨 Télécharger PDF</strong> directly, show a 6-second non-blocking toast so users
+            never forget the 18 mm scaling rule:
+          </p>
+          <div class="toast-preview">
+            <span>🖨</span>
+            <span>PDF téléchargé ! Imprimez en <strong>A4 paysage à 100 % (« Taille réelle »)</strong>.</span>
+          </div>
+        </div>
+
+        <div class="qw-card">
+          <h4>3. Declutter YAML Actions in TopBar</h4>
+          <p>
+            Move <code>↑ Importer YAML</code> and <code>↓ Exporter YAML</code> inside the <code>YamlDrawer</code>
+            header (or a small <code>YAML ▾</code> menu), keeping the main top bar focused on panel selection,
+            format, preview, and download.
+          </p>
+        </div>
+
+        <div class="qw-card">
+          <h4>4. Format Tooltips on Hover</h4>
+          <p>
+            Add descriptive <code>title</code> attributes (or a subtle subtitle) to the 4 format buttons in
+            <code>TopBar</code>—e.g. <code>3cm — Standard moderne (Resi9, Drivia, 30 mm)</code>—so switching formats
+            mid-edit is self-explanatory.
+          </p>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    function togglePropA(mode, btn) {
+      const tabs = btn.parentElement.querySelectorAll('.view-tab');
+      tabs.forEach((t) => t.classList.remove('active'));
+      btn.classList.add('active');
+      const resumeBar = document.getElementById('propA-resume');
+      if (mode === 'returning') {
+        resumeBar.classList.remove('hidden');
+      } else {
+        resumeBar.classList.add('hidden');
+      }
+    }
+  </script>
+</body>
+</html>
