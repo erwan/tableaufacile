@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { onMount } from "svelte";
   import sample18Yaml from "../../sample-1.8cm.yaml?raw";
   import sampleYaml from "../../sample.yaml?raw";
 
@@ -10,6 +11,7 @@
     type Panel,
   } from "../../src/panel.js";
   import { FORMATS_WITHOUT_LOCATION, type FormatName } from "../../src/constants.js";
+  import AiPromptModal from "./components/AiPromptModal.svelte";
   import FrontPage from "./components/FrontPage.svelte";
   import HelpGuideModal from "./components/HelpGuideModal.svelte";
   import ModuleInspector from "./components/ModuleInspector.svelte";
@@ -17,6 +19,7 @@
   import PdfPreviewModal from "./components/PdfPreviewModal.svelte";
   import TopBar from "./components/TopBar.svelte";
   import YamlDrawer from "./components/YamlDrawer.svelte";
+  import { parsePanelFromHash } from "./lib/ai.js";
   import { downloadBlob, generatePanelPdf, slugifyFilename } from "./lib/pdf.js";
   import {
     clonePanel,
@@ -91,6 +94,8 @@ rows:
   let yamlErrors = $state<string[]>([]);
   let yamlOpen = $state<boolean>(false);
   let helpOpen = $state<boolean>(false);
+  let aiModalOpen = $state<boolean>(false);
+  let hashToastMessage = $state<string | null>(null);
   let downloadToastVisible = $state<boolean>(false);
   let selection = $state<Selection | null>({ rowIndex: 0, moduleIndex: 0 });
   let saveStatus = $state<"saved" | "saving" | "error">("saved");
@@ -126,6 +131,42 @@ rows:
   function handlePopState() {
     view = readRouteFromLocation();
   }
+
+  function applyHashImport(rawHash: string) {
+    const result = parsePanelFromHash(rawHash);
+    if (result.kind === "none") return;
+
+    // Clean the hash immediately so reload doesn't duplicate the import
+    const targetPath = "/editeur";
+    window.history.replaceState({}, "", targetPath);
+    view = "editor";
+
+    if (result.kind === "ok") {
+      const name = result.panel.title.trim() || "Tableau importé (lien)";
+      const created = store.createPanel(
+        name,
+        result.yaml,
+        result.panel.format,
+        result.panel.rows.length,
+      );
+      panels = store.listPanels();
+      selectStoredPanel(created.id);
+      hashToastMessage = `Tableau « ${name} » importé depuis le lien !`;
+      setTimeout(() => {
+        hashToastMessage = null;
+      }, 5000);
+    } else {
+      yamlOpen = true;
+      yamlText = result.yaml;
+      yamlErrors = result.errors;
+    }
+  }
+
+  onMount(() => {
+    if (window.location.hash) {
+      applyHashImport(window.location.hash);
+    }
+  });
   const selectedRow = $derived(
     selection ? (panel.rows[selection.rowIndex] ?? null) : null,
   );
@@ -502,7 +543,11 @@ rows:
 
   function handleExportYaml() {
     const filename = `${slugifyFilename(activeMeta?.name ?? panel.title ?? "tableau")}.yaml`;
-    const blob = new Blob([yamlText], { type: "application/x-yaml;charset=utf-8" });
+    const exported =
+      yamlErrors.length === 0
+        ? serializePanelToYaml(panel, { includeHeader: true })
+        : yamlText;
+    const blob = new Blob([exported], { type: "application/x-yaml;charset=utf-8" });
     downloadBlob(blob, filename);
   }
 
@@ -584,7 +629,7 @@ rows:
   }
 
   function handleWindowKeydown(event: KeyboardEvent) {
-    if (view !== "editor" || helpOpen || previewUrl) return;
+    if (view !== "editor" || helpOpen || aiModalOpen || previewUrl) return;
     const target = event.target as HTMLElement | null;
     const isTyping =
       target?.tagName === "INPUT" ||
@@ -622,6 +667,7 @@ rows:
 
 <svelte:window
   onpopstate={handlePopState}
+  onhashchange={() => applyHashImport(window.location.hash)}
   onkeydown={handleWindowKeydown}
   ondragover={handleWindowDragOver}
   ondragleave={() => (isDraggingFile = false)}
@@ -660,6 +706,7 @@ rows:
       yamlErrorCount={yamlErrors.length}
       onGoHome={() => navigate("home")}
       onOpenHelp={() => (helpOpen = true)}
+      onOpenAi={() => (aiModalOpen = true)}
       onSelectPanel={selectStoredPanel}
       onCreatePanel={handleCreatePanel}
       onRenamePanel={handleRenamePanel}
@@ -718,6 +765,7 @@ rows:
       moduleCount={totalModules}
       open={yamlOpen}
       onToggle={() => (yamlOpen = !yamlOpen)}
+      onOpenAi={() => (aiModalOpen = true)}
       onYamlInput={handleYamlInput}
       onFormatYaml={handleFormatYaml}
       onImportYaml={() => fileInputEl?.click()}
@@ -738,6 +786,32 @@ rows:
     onClose={() => (helpOpen = false)}
     onGoHome={() => navigate("home")}
   />
+
+  <AiPromptModal
+    open={aiModalOpen}
+    {panel}
+    {yamlText}
+    onClose={() => (aiModalOpen = false)}
+  />
+
+  {#if hashToastMessage}
+    <div
+      role="status"
+      aria-live="polite"
+      class="fixed right-4 bottom-12 z-40 flex max-w-md items-center gap-3 rounded-lg bg-emerald-900 px-4 py-3 text-xs text-emerald-50 shadow-xl ring-1 ring-white/10"
+    >
+      <span aria-hidden="true">✨</span>
+      <span class="flex-1 font-medium">{hashToastMessage}</span>
+      <button
+        type="button"
+        onclick={() => (hashToastMessage = null)}
+        aria-label="Fermer la notification"
+        class="text-emerald-300 hover:text-white"
+      >
+        ✕
+      </button>
+    </div>
+  {/if}
 
   {#if downloadToastVisible}
     <div

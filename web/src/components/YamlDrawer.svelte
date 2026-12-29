@@ -1,5 +1,6 @@
 <script lang="ts">
   import type { FormatName } from "../../../src/constants.js";
+  import { buildErrorFixPrompt, extractYamlFromAiResponse } from "../lib/ai.js";
 
   const HEIGHT_STORAGE_KEY = "tableaufacile:v1:yamlHeight";
   const DEFAULT_HEIGHT = 240;
@@ -13,6 +14,7 @@
     moduleCount: number;
     open: boolean;
     onToggle: () => void;
+    onOpenAi: () => void;
     onYamlInput: (text: string) => void;
     onFormatYaml: () => void;
     onImportYaml: () => void;
@@ -27,6 +29,7 @@
     moduleCount,
     open,
     onToggle,
+    onOpenAi,
     onYamlInput,
     onFormatYaml,
     onImportYaml,
@@ -47,6 +50,8 @@
   }
 
   let copied = $state(false);
+  let errorsCopied = $state(false);
+  let smartPasteNotice = $state(false);
   let drawerHeight = $state<number>(loadInitialHeight());
   let isResizing = $state(false);
 
@@ -97,6 +102,28 @@
       setTimeout(() => (copied = false), 1500);
     } catch {
       // Clipboard API may be unavailable in non-HTTPS contexts
+    }
+  }
+
+  async function copyErrorsForAi() {
+    try {
+      await navigator.clipboard.writeText(buildErrorFixPrompt(errors, yamlText));
+      errorsCopied = true;
+      setTimeout(() => (errorsCopied = false), 2000);
+    } catch {
+      // Clipboard API may be unavailable
+    }
+  }
+
+  function handlePaste(event: ClipboardEvent) {
+    const pasted = event.clipboardData?.getData("text");
+    if (!pasted) return;
+    const { text, extracted } = extractYamlFromAiResponse(pasted);
+    if (extracted) {
+      event.preventDefault();
+      onYamlInput(text);
+      smartPasteNotice = true;
+      setTimeout(() => (smartPasteNotice = false), 3000);
     }
   }
 </script>
@@ -177,7 +204,11 @@
       </button>
 
       <div class="flex items-center gap-3">
-        {#if errors.length > 0}
+        {#if smartPasteNotice}
+          <span class="font-medium text-sky-300">
+            ✓ Bloc YAML extrait automatiquement
+          </span>
+        {:else if errors.length > 0}
           <span class="font-semibold text-red-400">
             ✗ {errors.length} erreur{errors.length > 1 ? "s" : ""} YAML
           </span>
@@ -187,6 +218,13 @@
           </span>
         {/if}
 
+        <button
+          type="button"
+          onclick={onOpenAi}
+          class="rounded border border-sky-500/60 bg-sky-500/15 px-2 py-0.5 text-[11px] font-semibold text-sky-200 hover:border-sky-400 hover:text-white"
+        >
+          ✨ Assistant IA
+        </button>
         <button
           type="button"
           onclick={onImportYaml}
@@ -227,15 +265,25 @@
 
     <div class="flex min-h-0 flex-1 flex-col">
       {#if errors.length > 0}
-        <div class="max-h-24 shrink-0 overflow-y-auto border-b border-red-900/60 bg-red-950/60 px-4 py-2 text-xs text-red-200">
-          {#each errors as err}
-            <div>• {err}</div>
-          {/each}
+        <div class="flex max-h-28 shrink-0 flex-wrap items-start justify-between gap-2 overflow-y-auto border-b border-red-900/60 bg-red-950/60 px-4 py-2 text-xs text-red-200">
+          <div class="space-y-0.5">
+            {#each errors as err}
+              <div>• {err}</div>
+            {/each}
+          </div>
+          <button
+            type="button"
+            onclick={copyErrorsForAi}
+            class="shrink-0 rounded border border-red-400/60 bg-red-900/60 px-2.5 py-1 text-[11px] font-semibold text-red-100 hover:border-red-300 hover:bg-red-800/70"
+          >
+            {errorsCopied ? "✓ Erreurs copiées !" : "📋 Copier les erreurs pour l'IA"}
+          </button>
         </div>
       {/if}
       <textarea
         value={yamlText}
         oninput={(e) => onYamlInput(e.currentTarget.value)}
+        onpaste={handlePaste}
         spellcheck="false"
         aria-label="Éditeur YAML"
         class="min-h-0 w-full flex-1 resize-none bg-[#1b2130] p-4 font-mono text-xs leading-relaxed text-slate-100 focus:outline-none"

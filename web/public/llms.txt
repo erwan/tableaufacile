@@ -1,0 +1,131 @@
+# TableauFacile (etiquettes) — AI & LLM Specification
+
+> Generate printable DIN-pitch (18 mm/module) PDF labels for French electrical panels (*tableaux électriques*).
+> Web editor: https://tableaufacile.caffeinelab.net/editeur
+> JSON Schema: https://tableaufacile.caffeinelab.net/schema.json
+
+## How to help a user
+When a user shares a photo of their electrical panel, describes their breakers in plain text, or asks to edit an existing panel:
+1. Prefer outputting **both**:
+   - A clickable pre-filled link using the **Compact URL Hash Format** below so the user can open it in one click.
+   - A clean ```yaml code block as fallback (and for easy copy-paste).
+2. Never invent icon IDs — strictly use IDs from the **Canonical Icon Catalog** below (or omit `icon`).
+3. Standard French differential switches (`interrupteur-differentiel`) occupy **2 modules** (`size: 2`).
+4. Use `{}` (in YAML) or an empty entry `;;` (in URL hash) for unused/blank breaker slots.
+5. Max **15 modules** per row on A4 landscape (`modules_per_row` defaults to `13`).
+6. Formats `1.8cm` and `3cm-app` have **no location band**: fold room names into `label` instead of using `location`.
+
+---
+
+## Formats
+- `3cm` (default, 30 mm): icon (10 mm) + label (7 mm) + colored location band (13 mm). Standard modern panels (Schneider Resi9, Legrand Drivia, Lexman).
+- `1.8cm` (18 mm): icon (10 mm) + colored label (8 mm). No location band.
+- `3cm-app` (30 mm): large icon (18 mm) + label (12 mm). No location band.
+- `5cm` (50 mm): large icon (18 mm) + label (10 mm) + colored location band (22 mm). Older panels.
+
+---
+
+## YAML / JSON Specification
+(Valid JSON is also accepted directly by the parser.)
+
+### Top-level keys
+- `title`: string (optional, PDF document title)
+- `format`: `1.8cm` | `3cm` | `3cm-app` | `5cm` (default `3cm`)
+- `modules_per_row`: integer `1..15` (default `13`) or `null` (no blank padding)
+- `cut_marks`: boolean (default `true`)
+- `rows`: list of rows; each row is a list of modules (**required**)
+
+### Module keys
+- `icon`: canonical icon ID from catalog below (optional; inferred from `label` if exact match)
+- `label`: string — short French circuit/appliance name
+- `location`: string — room or details (use `\n` for a line break; ignored in `1.8cm` / `3cm-app`)
+- `color`: named color below or `#rrggbb` hex (default `gris`)
+- `size`: integer >= 1 (default `1`; use `2` for double-width modules)
+
+### Named Colors
+- `gris` (#666666)
+- `bleu` (#186b9c)
+- `ocre` (#e49d21)
+- `violet` (#772581)
+- `rouge` (#cc0000)
+- `vert` (#2F8125)
+- `marron` (#9C4918)
+- `orange` (#ff7100)
+- `bleuvert` (#2dacb7)
+
+Suggested convention by circuit type:
+- `gris`: protections (différentiel, parafoudre, compteur)
+- `bleu`: prises de courant
+- `vert`: éclairage
+- `rouge`: cuisson & gros électroménager (plaque, four)
+- `orange`: chauffage, clim, chauffe-eau
+- `violet`: borne VE, réseau, circuits spécialisés
+- `bleuvert`: VMC, eau, extérieur
+
+---
+
+## Compact URL Hash Format (for clickable links without Base64)
+You can generate a direct clickable link to open the panel immediately in the web editor:
+
+```text
+https://tableaufacile.caffeinelab.net/editeur#f=3cm&m=13&t=Mon+tableau&r=ROW1&r=ROW2
+```
+
+Parameters (in the `#` fragment):
+- `f`: format (`3cm`, `1.8cm`, `3cm-app`, `5cm`)
+- `m`: `modules_per_row` (integer `1..15` or `null`)
+- `t`: optional title (spaces as `+`)
+- `r`: one parameter per row (repeat `&r=...` for each row)
+  - Modules in a row are separated by `;`
+  - Fields in a module are separated by `|`: `icon|label|location|color|size`
+  - Omit trailing empty fields; use `+` for spaces and `~n~` (or `%0A`) for a line break inside `location`
+  - Empty breaker slot: empty entry between semicolons (e.g. `;;`)
+  - Avoid raw spaces, quotes, or parentheses so Markdown links `[Ouvrir dans TableauFacile](...)` never break.
+
+Example clickable link:
+`https://tableaufacile.caffeinelab.net/editeur#f=3cm&m=13&r=interrupteur-differentiel|Inter.+diff.|Type+A~n~40A+30mA||2;plaque-cuisson|Plaque+cuisson|Cuisine|rouge;prise|Prises|Cuisine|bleu;eclairage|Eclairage|Salon|vert`
+
+---
+
+## YAML Example (3cm)
+```yaml
+title: Mon tableau électrique
+format: 3cm
+modules_per_row: 13
+rows:
+  - - label: Interrupteur différentiel
+      location: "Type A\n40A 30mA"
+      size: 2
+    - label: Plaque de cuisson
+      location: Cuisine
+      color: rouge
+    - icon: prise
+      label: Prises Cuisine
+      location: "Cuisine\nCellier"
+      color: bleu
+    - {}
+    - label: Éclairage
+      location: Salon
+      color: vert
+```
+
+## YAML Example (1.8cm — no location band)
+```yaml
+format: 1.8cm
+modules_per_row: 13
+rows:
+  - - { icon: interrupteur-differentiel, label: Inter. diff., size: 2 }
+    - { icon: prise, label: Prises Cuisine, color: bleu }
+    - { icon: eclairage, label: Lum. Salon, color: vert }
+```
+
+---
+
+## Canonical Icon Catalog (94 icons)
+- **Protections & Tableau**: interrupteur-differentiel, disjoncteur, parafoudre, sectionneur, fusible, telerupteur, contacteur-hphc, contacteur-jour-nuit, contacteur-jour-nuit2, horloge, minuterie, compteur, delesteur, empty, none
+- **Éclairage & Prises**: eclairage, plafonnier, spot, applique, lampe, eclairage-exterieur, prise, prise-terre, prise-eu, prise-usb, alimentation
+- **Cuisine & Électroménager**: plaque-cuisson, plaque-induction, cuisiniere, four, micro-ondes, hotte, refrigerateur, refrigerateur2, congelateur, lave-vaisselle, lave-linge, seche-linge, cafetiere, cave-a-vin
+- **Chauffage, Clim & Eau**: radiateur, seche-serviette, plancher-chauffant, chaudiere, poele, chauffe-eau, pompe-a-chaleur, climatiseur, clim-exterieure, vmc, hvac, thermostat, pompe-eau, adoucisseur, extracteur
+- **Extérieur, Accès & Énergie**: volets, stores, store-banne, portail, porte-garage, chargeur-voiture, piscine, spa, arrosage, jardin, abri-jardin, robot-tondeuse, solaire, batterie, groupe-electrogene
+- **Réseau, Multimédia & Sécurité**: smart-home, box-internet, wifi, reseau, serveur, tv, antenne, sonnerie, interphone, visiophone, alarme, camera, detecteur-fumee
+- **Pièces & Usages**: salon, chambre, bureau, salle-de-bain, baignoire, wc, escalier, atelier, aspirateur, ascenseur, ordinateur

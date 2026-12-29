@@ -37,10 +37,17 @@ export function clonePanel(panel: Panel): Panel {
   };
 }
 
+export const YAML_EXPORT_HEADER =
+  "# yaml-language-server: $schema=https://tableaufacile.caffeinelab.net/schema.json\n" +
+  "# Documentation IA & catalogue d'icônes : https://tableaufacile.caffeinelab.net/llms.txt\n";
+
 /**
  * Serialize a Panel into clean, readable YAML.
  */
-export function serializePanelToYaml(panel: Panel): string {
+export function serializePanelToYaml(
+  panel: Panel,
+  options?: { includeHeader?: boolean },
+): string {
   const doc: Record<string, unknown> = {};
 
   if (panel.title.trim()) {
@@ -79,11 +86,13 @@ export function serializePanelToYaml(panel: Panel): string {
     });
   });
 
-  return stringify(doc, {
+  const yamlBody = stringify(doc, {
     indent: 2,
     lineWidth: 100,
     nullStr: "null",
   });
+
+  return options?.includeHeader ? `${YAML_EXPORT_HEADER}${yamlBody}` : yamlBody;
 }
 
 /**

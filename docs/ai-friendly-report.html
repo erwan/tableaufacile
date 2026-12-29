@@ -1,0 +1,1196 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>TableauFacile — Zero-Cost AI-Friendly Strategy Report</title>
+  <style>
+    :root {
+      --bg: #f4f6f9;
+      --surface: #ffffff;
+      --surface-subtle: #f8fafc;
+      --border: #dfe3ea;
+      --border-strong: #c5ccd8;
+      --text: #18202c;
+      --text-muted: #5a6578;
+      --accent: #186b9c;
+      --accent-dark: #13567e;
+      --accent-soft: #e6f2f9;
+      --success: #2f8125;
+      --success-soft: #eaf6e8;
+      --warn: #b45309;
+      --warn-soft: #fef3c7;
+      --danger: #b91c1c;
+      --danger-soft: #fef2f2;
+      --violet: #772581;
+      --violet-soft: #f5ebf7;
+      --code-bg: #1b2130;
+      --code-bar: #141925;
+      --code-text: #e2e8f0;
+      --radius: 12px;
+      --shadow: 0 8px 26px rgba(16, 24, 40, 0.07);
+      --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+      --font-mono: ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, monospace;
+    }
+
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      font-family: var(--font-sans);
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.55;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .container {
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 32px 24px 80px;
+    }
+
+    /* Top Nav */
+    .toc {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 24px;
+    }
+    .toc a {
+      text-decoration: none;
+      font-size: 12.5px;
+      font-weight: 600;
+      color: var(--text-muted);
+      background: var(--surface);
+      border: 1px solid var(--border);
+      padding: 6px 12px;
+      border-radius: 999px;
+      transition: all 0.15s ease;
+    }
+    .toc a:hover {
+      color: var(--accent);
+      border-color: var(--accent);
+      background: var(--accent-soft);
+    }
+
+    /* Hero */
+    .hero {
+      background: linear-gradient(135deg, #102a43 0%, #186b9c 100%);
+      color: #ffffff;
+      border-radius: 16px;
+      padding: 32px 32px 28px;
+      margin-bottom: 28px;
+      box-shadow: var(--shadow);
+    }
+    .hero-eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 11.5px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      background: rgba(255, 255, 255, 0.16);
+      padding: 4px 11px;
+      border-radius: 999px;
+      margin-bottom: 14px;
+    }
+    .hero h1 {
+      margin: 0 0 10px;
+      font-size: 28px;
+      letter-spacing: -0.02em;
+      line-height: 1.2;
+    }
+    .hero p {
+      margin: 0;
+      font-size: 15px;
+      color: rgba(255, 255, 255, 0.88);
+      max-width: 780px;
+    }
+    .hero-stats {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+      gap: 12px;
+      margin-top: 22px;
+    }
+    .stat {
+      background: rgba(255, 255, 255, 0.11);
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      border-radius: 10px;
+      padding: 12px 14px;
+    }
+    .stat-val {
+      font-size: 20px;
+      font-weight: 800;
+      line-height: 1.2;
+    }
+    .stat-label {
+      font-size: 12px;
+      color: rgba(255, 255, 255, 0.8);
+      margin-top: 2px;
+    }
+
+    /* Section Card */
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 24px 26px;
+      margin-bottom: 24px;
+      box-shadow: var(--shadow);
+    }
+    .card.highlight {
+      border: 2px solid var(--accent);
+    }
+    .section-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-bottom: 14px;
+    }
+    .section-head h2 {
+      margin: 0 0 4px;
+      font-size: 19px;
+      letter-spacing: -0.015em;
+    }
+    .section-head p {
+      margin: 0;
+      color: var(--text-muted);
+      font-size: 13.5px;
+      max-width: 780px;
+    }
+
+    /* Badges */
+    .badge {
+      display: inline-block;
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      padding: 3px 9px;
+      border-radius: 999px;
+      white-space: nowrap;
+    }
+    .badge-p0 { background: var(--accent-soft); color: var(--accent); }
+    .badge-p1 { background: var(--success-soft); color: var(--success); }
+    .badge-p2 { background: var(--violet-soft); color: var(--violet); }
+    .badge-muted { background: #eef1f5; color: var(--text-muted); }
+
+    /* Flow Diagram */
+    .flow {
+      display: grid;
+      grid-template-columns: 1fr auto 1fr auto 1fr;
+      gap: 12px;
+      align-items: stretch;
+      margin-top: 16px;
+    }
+    .flow-step {
+      background: var(--surface-subtle);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 16px;
+    }
+    .flow-num {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 24px;
+      height: 24px;
+      border-radius: 999px;
+      background: var(--accent);
+      color: #fff;
+      font-size: 12px;
+      font-weight: 800;
+      margin-bottom: 8px;
+    }
+    .flow-step h3 {
+      margin: 0 0 6px;
+      font-size: 14.5px;
+    }
+    .flow-step p {
+      margin: 0;
+      font-size: 12.5px;
+      color: var(--text-muted);
+    }
+    .flow-arrow {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 20px;
+      font-weight: 700;
+      color: var(--accent);
+    }
+
+    /* Grids */
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+      gap: 16px;
+      margin-top: 14px;
+    }
+    .grid-4 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 14px;
+      margin-top: 14px;
+    }
+    .mini-card {
+      background: var(--surface-subtle);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 15px 16px;
+    }
+    .mini-card h3 {
+      margin: 0 0 6px;
+      font-size: 14px;
+      display: flex;
+      align-items: center;
+      gap: 7px;
+    }
+    .mini-card p, .mini-card li {
+      margin: 0;
+      font-size: 13px;
+      color: var(--text-muted);
+    }
+    .mini-card ul {
+      margin: 6px 0 0;
+      padding-left: 18px;
+    }
+    .mini-card li + li { margin-top: 4px; }
+
+    /* Callouts */
+    .callout {
+      border-radius: 10px;
+      padding: 13px 16px;
+      font-size: 13px;
+      margin-top: 14px;
+      border-left: 4px solid var(--accent);
+      background: var(--accent-soft);
+      color: #0f3a54;
+    }
+    .callout.warn {
+      border-left-color: var(--warn);
+      background: var(--warn-soft);
+      color: #78350f;
+    }
+    .callout strong { color: inherit; }
+
+    /* Code blocks */
+    code {
+      font-family: var(--font-mono);
+      font-size: 0.88em;
+      background: #eef2f7;
+      color: #0f172a;
+      padding: 1.5px 5px;
+      border-radius: 4px;
+    }
+    .code-wrap {
+      border-radius: 10px;
+      overflow: hidden;
+      border: 1px solid #2b3448;
+      margin-top: 12px;
+      background: var(--code-bg);
+    }
+    .code-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      background: var(--code-bar);
+      color: #94a3b8;
+      padding: 7px 12px;
+      font-family: var(--font-mono);
+      font-size: 11.5px;
+    }
+    pre {
+      margin: 0;
+      padding: 14px 16px;
+      overflow-x: auto;
+      font-family: var(--font-mono);
+      font-size: 12px;
+      line-height: 1.55;
+      color: var(--code-text);
+    }
+    .copy-btn {
+      appearance: none;
+      border: 1px solid #475569;
+      background: transparent;
+      color: #e2e8f0;
+      font-family: var(--font-sans);
+      font-size: 11.5px;
+      font-weight: 600;
+      padding: 3px 10px;
+      border-radius: 6px;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+    .copy-btn:hover {
+      border-color: #94a3b8;
+      background: rgba(255, 255, 255, 0.08);
+    }
+    .copy-btn.copied {
+      border-color: #4ade80;
+      color: #86efac;
+    }
+
+    /* UI Mockups */
+    .mockup {
+      border: 1px solid var(--border-strong);
+      border-radius: 12px;
+      overflow: hidden;
+      background: #ffffff;
+      margin-top: 16px;
+      box-shadow: 0 4px 14px rgba(15, 23, 42, 0.06);
+    }
+    .mockup-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 12px 16px;
+      border-bottom: 1px solid var(--border);
+      background: #ffffff;
+    }
+    .mockup-title {
+      font-size: 14px;
+      font-weight: 700;
+    }
+    .mockup-sub {
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+    .mockup-body {
+      padding: 16px;
+      background: #f8fafc;
+    }
+    .mode-pills {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+    .mode-pill {
+      border: 1px solid var(--border);
+      background: #ffffff;
+      border-radius: 9px;
+      padding: 10px 12px;
+      text-align: left;
+      font-size: 12.5px;
+    }
+    .mode-pill.active {
+      border: 2px solid var(--accent);
+      background: var(--accent-soft);
+    }
+    .mode-pill strong {
+      display: block;
+      font-size: 13px;
+      color: var(--text);
+    }
+    .mode-pill span {
+      font-size: 11.5px;
+      color: var(--text-muted);
+    }
+    .mockup-actions {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+      margin-top: 12px;
+    }
+    .btn-primary {
+      background: var(--accent);
+      color: #ffffff;
+      border: none;
+      border-radius: 7px;
+      padding: 8px 14px;
+      font-size: 12.5px;
+      font-weight: 700;
+      cursor: default;
+    }
+    .btn-ghost {
+      background: #ffffff;
+      color: var(--text);
+      border: 1px solid var(--border-strong);
+      border-radius: 7px;
+      padding: 7px 11px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: default;
+    }
+
+    /* Dark Drawer Mockup */
+    .drawer-mock {
+      border-radius: 10px;
+      overflow: hidden;
+      border: 1px solid #334155;
+      background: var(--code-bg);
+      color: #e2e8f0;
+      margin-top: 14px;
+      font-size: 12px;
+    }
+    .drawer-bar {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      background: var(--code-bar);
+      padding: 8px 14px;
+      border-bottom: 1px solid #293245;
+    }
+    .drawer-err {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      background: rgba(127, 29, 29, 0.55);
+      border-bottom: 1px solid rgba(248, 113, 113, 0.35);
+      padding: 10px 14px;
+      color: #fecaca;
+    }
+    .drawer-btn {
+      border: 1px solid #475569;
+      background: rgba(255, 255, 255, 0.06);
+      color: #f1f5f9;
+      border-radius: 5px;
+      padding: 3px 9px;
+      font-size: 11.5px;
+      font-weight: 600;
+    }
+    .drawer-btn.accent {
+      border-color: #38bdf8;
+      background: rgba(56, 189, 248, 0.16);
+      color: #bae6fd;
+    }
+    .drawer-btn.fix {
+      border-color: #fca5a5;
+      background: rgba(254, 202, 202, 0.14);
+      color: #ffffff;
+    }
+
+    /* Details / Disclosure */
+    details {
+      margin-top: 14px;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      background: var(--surface-subtle);
+      overflow: hidden;
+    }
+    summary {
+      padding: 11px 15px;
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--accent);
+      cursor: pointer;
+      list-style: none;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    summary::-webkit-details-marker { display: none; }
+    summary::after {
+      content: "▸";
+      font-size: 13px;
+      transition: transform 0.15s ease;
+    }
+    details[open] summary::after {
+      transform: rotate(90deg);
+    }
+    .details-body {
+      padding: 0 15px 15px;
+    }
+
+    /* Tables */
+    .table-wrap {
+      overflow-x: auto;
+      margin-top: 14px;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13px;
+      text-align: left;
+      background: #ffffff;
+    }
+    th {
+      background: var(--surface-subtle);
+      color: var(--text-muted);
+      font-size: 11.5px;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      padding: 10px 12px;
+      border-bottom: 1px solid var(--border);
+    }
+    td {
+      padding: 10px 12px;
+      border-bottom: 1px solid #eef1f5;
+      vertical-align: top;
+    }
+    tr:last-child td { border-bottom: none; }
+
+    ul.clean {
+      margin: 8px 0 0;
+      padding-left: 20px;
+      font-size: 13.5px;
+      color: var(--text-muted);
+    }
+    ul.clean li + li { margin-top: 6px; }
+    ul.clean strong { color: var(--text); }
+
+    footer {
+      text-align: center;
+      font-size: 12.5px;
+      color: var(--text-muted);
+      margin-top: 36px;
+    }
+
+    @media (max-width: 780px) {
+      .flow {
+        grid-template-columns: 1fr;
+      }
+      .flow-arrow {
+        transform: rotate(90deg);
+        padding: 2px 0;
+      }
+      .mode-pills {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <nav class="toc" aria-label="Report sections">
+      <a href="#overview">Overview</a>
+      <a href="#workflows">User Workflows</a>
+      <a href="#pillar-1">1. /llms.txt &amp; Schema</a>
+      <a href="#pillar-2">2. In-App Prompt Builder</a>
+      <a href="#pillar-3">3. Smart Paste &amp; Error Loop</a>
+      <a href="#pillar-4">4. Parser Hardening</a>
+      <a href="#pillar-5">5. Presets &amp; URL Import</a>
+      <a href="#roadmap">Implementation Roadmap</a>
+      <a href="#live-prompt">Ready-to-Test Prompt</a>
+    </nav>
+
+    <!-- HERO -->
+    <header class="hero" id="overview">
+      <div class="hero-eyebrow">Zero-Cost "Bring Your Own AI" Architecture</div>
+      <h1>Making TableauFacile AI-Friendly</h1>
+      <p>
+        TableauFacile already has the hardest prerequisite for great AI interoperability: a clean,
+        declarative YAML format with strict validation, fuzzy icon suggestions, and a pure TypeScript
+        core. Instead of paying for an LLM API, we can make it effortless for users to pair
+        TableauFacile with <strong>ChatGPT, Gemini, Claude, or Mistral Le Chat</strong> using their
+        own accounts.
+      </p>
+      <div class="hero-stats">
+        <div class="stat">
+          <div class="stat-val">$0 / month</div>
+          <div class="stat-label">No API keys, no backend, 100% static assets + client JS</div>
+        </div>
+        <div class="stat">
+          <div class="stat-val">92 icons</div>
+          <div class="stat-label">Auto-exported from <code>src/icons.ts</code> with zero drift</div>
+        </div>
+        <div class="stat">
+          <div class="stat-val">3-click loop</div>
+          <div class="stat-label">Copy prompt → Generate in AI → Smart paste back</div>
+        </div>
+        <div class="stat">
+          <div class="stat-val">100% private</div>
+          <div class="stat-label">Panel data stays between the user and their chosen AI</div>
+        </div>
+      </div>
+    </header>
+
+    <!-- CORE LOOP -->
+    <section class="card">
+      <div class="section-head">
+        <div>
+          <h2>The Zero-Cost "BYO-AI" Loop</h2>
+          <p>
+            Every improvement in this report removes friction from one of the three steps below.
+          </p>
+        </div>
+        <span class="badge badge-p0">Core Principle</span>
+      </div>
+
+      <div class="flow">
+        <div class="flow-step">
+          <div class="flow-num">1</div>
+          <h3>Give the AI exact context</h3>
+          <p>
+            Users click <strong>"Générer avec votre IA"</strong> to copy a compact, tailored prompt
+            (with rules, colors, 92 icons, and optionally their current YAML) — or point a
+            web-enabled AI at <code>/llms.txt</code>.
+          </p>
+        </div>
+        <div class="flow-arrow" aria-hidden="true">→</div>
+        <div class="flow-step">
+          <div class="flow-num">2</div>
+          <h3>User's own AI generates YAML</h3>
+          <p>
+            In ChatGPT, Gemini, Claude, or Le Chat, the user drops a <strong>photo of their
+            electrical panel</strong>, dictates their breakers in plain French, or asks for a
+            re-color / format conversion.
+          </p>
+        </div>
+        <div class="flow-arrow" aria-hidden="true">→</div>
+        <div class="flow-step">
+          <div class="flow-num">3</div>
+          <h3>Forgiving paste &amp; 1-click fix</h3>
+          <p>
+            Pasting the AI's reply strips <code>```yaml</code> fences &amp; prose automatically.
+            If <code>parseYaml()</code> finds any error, a <strong>"Copier les erreurs pour l'IA"</strong>
+            button closes the loop in one paste.
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <!-- WORKFLOWS -->
+    <section class="card" id="workflows">
+      <div class="section-head">
+        <div>
+          <h2>Why Users Will Actually Use AI with TableauFacile</h2>
+          <p>
+            Designing prompts around real homeowner &amp; electrician tasks makes the AI output
+            dramatically more accurate than a generic "write YAML" instruction.
+          </p>
+        </div>
+      </div>
+      <div class="grid-4">
+        <div class="mini-card">
+          <h3>📸 Photo → YAML</h3>
+          <p>
+            The killer use case: snap a photo of a breaker box (even with faded handwritten labels),
+            attach it to ChatGPT/Gemini, and get a ready-to-print panel with <code>size: 2</code>
+            differentials and matching icons.
+          </p>
+        </div>
+        <div class="mini-card">
+          <h3>🗣 Messy Notes → YAML</h3>
+          <p>
+            <em>"Rangée 1 : diff 40A type A, 32A plaques, 20A four, 16A prises cuisine..."</em> —
+            the AI structures rows, pads to 13 modules, picks icons, and assigns a coherent color
+            scheme.
+          </p>
+        </div>
+        <div class="mini-card">
+          <h3>✨ Bulk Edits</h3>
+          <p>
+            Convert an existing <code>3cm</code> panel to <code>1.8cm</code> (folding
+            <code>location</code> into <code>label</code>), color-code by circuit type or by room,
+            or shorten long labels so text prints larger.
+          </p>
+        </div>
+        <div class="mini-card">
+          <h3>💻 IDE &amp; CLI Agents</h3>
+          <p>
+            Technical users editing <code>panel.yaml</code> in VS Code, Cursor, or Claude Code get
+            instant schema validation via <code>/schema.json</code> and CLI rendering with
+            <code>etiquettes</code>.
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <!-- PILLAR 1 -->
+    <section class="card highlight" id="pillar-1">
+      <div class="section-head">
+        <div>
+          <h2>Pillar 1 — Auto-Generated Machine-Readable Docs (<code>/llms.txt</code> &amp; <code>/schema.json</code>)</h2>
+          <p>
+            Because <code>src/constants.ts</code> and <code>src/icons.ts</code> are already the
+            single source of truth, a build script can generate static AI documentation into
+            <code>web/public/</code> on every <code>npm run build:web</code>.
+          </p>
+        </div>
+        <span class="badge badge-p0">P0 · High Impact · Small Effort</span>
+      </div>
+
+      <div class="grid-2">
+        <div class="mini-card">
+          <h3>📄 <code>/llms.txt</code> (LLM Specification)</h3>
+          <ul>
+            <li>Served at <code>https://tableaufacile.caffeinelab.net/llms.txt</code>.</li>
+            <li>Compact (~1,800–2,400 tokens): fits effortlessly into any context window.</li>
+            <li>Documents all 4 formats, all 9 named colors + hex, all 92 icon IDs grouped by category, and critical gotchas (<code>size: 2</code> for differentials, <code>1.8cm</code> drops <code>location</code>, max 15 modules per A4 row, <code>{}</code> for empty slots).</li>
+            <li>Web-enabled AIs (ChatGPT, Gemini, Perplexity, Mistral) can read it directly from the URL.</li>
+          </ul>
+        </div>
+        <div class="mini-card">
+          <h3>📐 <code>/schema.json</code> + Self-Documenting Exports</h3>
+          <ul>
+            <li>JSON Schema (Draft 2020-12) auto-generated from <code>FORMATS</code>, <code>COLORS</code>, and <code>ICON_CATALOG</code>.</li>
+            <li>Update <code>serializePanelToYaml()</code> in <code>web/src/lib/serialize.ts</code> to prepend a 2-line header when exporting <code>.yaml</code> files:</li>
+          </ul>
+          <div class="code-wrap">
+            <pre># yaml-language-server: $schema=https://tableaufacile.caffeinelab.net/schema.json
+# Documentation IA &amp; icônes : https://tableaufacile.caffeinelab.net/llms.txt</pre>
+          </div>
+          <p style="margin-top:8px;">
+            Whenever a user uploads their exported <code>.yaml</code> file to an AI or opens it in
+            an editor, the AI immediately knows the format and where the docs live.
+          </p>
+        </div>
+      </div>
+
+      <div class="callout">
+        <strong>Cloudflare Workers note:</strong> In <code>wrangler.jsonc</code>,
+        <code>assets.directory</code> is <code>./dist-web</code> with
+        <code>not_found_handling: "single-page-application"</code>. Any static file placed in
+        <code>web/public/</code> (e.g. <code>llms.txt</code>, <code>schema.json</code>) is copied
+        to <code>dist-web/</code> by Vite and served directly with the right content-type—no Worker
+        code needed.
+      </div>
+
+      <details>
+        <summary>Preview: Proposed structure of /llms.txt (~2k tokens)</summary>
+        <div class="details-body">
+          <div class="code-wrap">
+            <div class="code-bar">
+              <span>https://tableaufacile.caffeinelab.net/llms.txt</span>
+              <button type="button" class="copy-btn" data-copy="llms-preview">Copy</button>
+            </div>
+            <pre id="llms-preview"># TableauFacile (etiquettes) — YAML Specification for LLMs
+
+Generate printable DIN-pitch (18 mm/module) PDF labels for French electrical panels.
+Web editor: https://tableaufacile.caffeinelab.net/editeur
+
+## Output rules
+- Output valid YAML only (inside a single ```yaml code block).
+- Never invent icon names: pick strictly from the catalog below, or omit `icon`.
+- Use `{}` for unused/empty breaker slots.
+- Standard French differential switches (`interrupteur-differentiel`) are 2 modules wide (`size: 2`).
+- Max 15 modules per row on A4 landscape (`modules_per_row` defaults to 13).
+- In `1.8cm` and `3cm-app`, `location` is NOT printed: put room info inside `label` instead.
+
+## Top-level keys
+- `title`: string (optional, PDF metadata only)
+- `format`: `3cm` (default) | `1.8cm` | `3cm-app` | `5cm`
+- `modules_per_row`: integer 1..15 (default 13) or `null` (no padding)
+- `cut_marks`: boolean (default `true`)
+- `rows`: list of rows; each row is a list of modules (required)
+
+## Module keys
+- `icon`: one of the 92 canonical IDs below (optional; inferred from `label` if exact match)
+- `label`: string (short French name; printed under icon)
+- `location`: string (room/notes; `\n` for line break; ignored in `1.8cm` &amp; `3cm-app`)
+- `color`: `gris` | `bleu` | `ocre` | `violet` | `rouge` | `vert` | `marron` | `orange` | `bleuvert` | `#rrggbb`
+- `size`: integer &gt;= 1 (default `1`; use `2` for double-width breakers/differentials)
+
+## Suggested color convention (by circuit type)
+- `gris`: protections (différentiel, parafoudre, compteur)
+- `bleu`: prises de courant
+- `vert`: éclairage
+- `rouge`: cuisson / gros électroménager (plaque, four)
+- `orange`: chauffage / clim / eau chaude
+- `violet`: borne VE / réseau / spécialisé
+- `bleuvert`: eau / VMC / extérieur
+
+## Canonical Icon Catalog (92 icons — auto-generated from src/icons.ts)
+- Protections &amp; Tableau: interrupteur-differentiel, disjoncteur, parafoudre, compteur, ...
+- Éclairage &amp; Prises: eclairage, prise, prise-specialisee, spot, applique, ...
+- Cuisine &amp; Électroménager: plaque-cuisson, four, lave-vaisselle, lave-linge, ...
+(all 92 canonical IDs listed here automatically at build time)</pre>
+          </div>
+        </div>
+      </details>
+    </section>
+
+    <!-- PILLAR 2 -->
+    <section class="card highlight" id="pillar-2">
+      <div class="section-head">
+        <div>
+          <h2>Pillar 2 — In-App "Générer avec votre IA" Prompt Builder</h2>
+          <p>
+            Most users won't know what <code>llms.txt</code> is. Adding an
+            <strong>"✨ Assistant IA"</strong> button in <code>TopBar.svelte</code> /
+            <code>YamlDrawer.svelte</code> (and a secondary CTA on <code>FrontPage.svelte</code>)
+            gives non-technical users a guided, zero-friction bridge to their own AI.
+          </p>
+        </div>
+        <span class="badge badge-p0">P0 · Highest UX Win</span>
+      </div>
+
+      <!-- Mockup of the modal -->
+      <div class="mockup" aria-label="Mockup of the AI Assistant modal">
+        <div class="mockup-header">
+          <div>
+            <div class="mockup-title">✨ Utiliser avec votre IA (ChatGPT, Gemini, Claude, Le Chat…)</div>
+            <div class="mockup-sub">Gratuit et privé — vous utilisez votre propre compte IA, puis collez le YAML ici.</div>
+          </div>
+          <span class="btn-ghost">Fermer</span>
+        </div>
+        <div class="mockup-body">
+          <div class="mode-pills">
+            <div class="mode-pill active">
+              <strong>📸 Depuis une photo</strong>
+              <span>Prenez votre tableau en photo et laissez l'IA lire chaque rangée.</span>
+            </div>
+            <div class="mode-pill">
+              <strong>📝 Depuis du texte libre</strong>
+              <span>Décrivez vos disjoncteurs en vrac, l'IA structure le YAML.</span>
+            </div>
+            <div class="mode-pill">
+              <strong>✨ Modifier ce tableau</strong>
+              <span>Inclut votre YAML actuel pour recolorer, convertir en 1.8cm, etc.</span>
+            </div>
+          </div>
+
+          <div style="font-size:12px; color:#475569; margin-bottom:8px;">
+            <strong>Options incluses automatiquement :</strong>
+            Format actuel (<code>3cm</code>) · <code>modules_per_row: 13</code> · 9 couleurs · Liste complète des 92 icônes
+          </div>
+
+          <div class="mockup-actions">
+            <span class="btn-primary">📋 1. Copier le prompt complet</span>
+            <span style="font-size:12px; color:#64748b;">puis ouvrir :</span>
+            <span class="btn-ghost">ChatGPT ↗</span>
+            <span class="btn-ghost">Gemini ↗</span>
+            <span class="btn-ghost">Claude ↗</span>
+            <span class="btn-ghost">Mistral Le Chat ↗</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="callout warn">
+        <strong>Important technical nuance — URL length limits:</strong>
+        ChatGPT (<code>chatgpt.com/?q=…</code>) and Claude (<code>claude.ai/new?q=…</code>) accept
+        pre-filled prompts via query string, <em>but</em> URLs break past ~2,000–4,000 characters,
+        and Gemini / Le Chat don't reliably accept long <code>?q=</code> payloads.
+        <br />
+        <strong>Recommended pattern:</strong> Make <strong>"Copier le prompt complet"</strong> the
+        primary action (100% reliable, works even with photos and offline/non-browsing models),
+        and for quick-launch links either copy-then-open-tab or send a short <code>?q=</code>
+        prompt that tells web-enabled AIs to fetch <code>https://tableaufacile.caffeinelab.net/llms.txt</code>.
+      </div>
+    </section>
+
+    <!-- PILLAR 3 -->
+    <section class="card highlight" id="pillar-3">
+      <div class="section-head">
+        <div>
+          <h2>Pillar 3 — Frictionless Return Trip (Smart Paste &amp; 1-Click Error Loop)</h2>
+          <p>
+            The #1 failure mode in BYO-AI workflows is pasting the AI's response back into the app.
+            Two tiny changes in <code>YamlDrawer.svelte</code> eliminate almost every failure.
+          </p>
+        </div>
+        <span class="badge badge-p0">P0 · Huge Friction Removal</span>
+      </div>
+
+      <div class="grid-2">
+        <div class="mini-card">
+          <h3>🧹 Smart Paste (Strip Markdown &amp; Prose)</h3>
+          <p>
+            LLMs almost always reply with conversational text around a fenced block:
+            <em>"Voici votre tableau : ```yaml … ``` N'hésitez pas !"</em>.
+            Right now, pasting that into <code>YamlDrawer</code> triggers a <code>YAMLParseError</code>.
+          </p>
+          <ul>
+            <li>Add a small <code>extractYamlFromAiResponse(raw)</code> helper in <code>web/src/lib/</code>.</li>
+            <li>On paste (or via a dedicated <strong>"Coller depuis une IA"</strong> button), if a <code>```yaml … ```</code> or <code>``` … ```</code> fence is detected, automatically extract the inner YAML and show a brief toast: <em>"Bloc YAML extrait automatiquement"</em>.</li>
+          </ul>
+        </div>
+        <div class="mini-card">
+          <h3>🔁 1-Click "Copier les erreurs pour l'IA"</h3>
+          <p>
+            <code>src/panel.ts</code> already collects <strong>all</strong> validation problems at
+            once with exact row/module coordinates and fuzzy icon suggestions
+            (e.g. <code>Did you mean: plaque-cuisson, four?</code>).
+          </p>
+          <ul>
+            <li>When <code>errors.length &gt; 0</code> in <code>YamlDrawer</code>, show a button that copies a pre-written repair prompt containing every error message.</li>
+            <li>User pastes it into their AI chat → AI returns corrected YAML immediately.</li>
+          </ul>
+        </div>
+      </div>
+
+      <!-- Drawer Error Mockup -->
+      <div class="drawer-mock" aria-label="Mockup of YamlDrawer with AI error recovery">
+        <div class="drawer-bar">
+          <span>▾ &lt;/&gt; Code YAML (synchronisation bidirectionnelle)</span>
+          <div style="display:flex; gap:6px; flex-wrap:wrap;">
+            <span class="drawer-btn accent">✨ Assistant IA</span>
+            <span class="drawer-btn">↑ Importer</span>
+            <span class="drawer-btn">↓ Exporter</span>
+            <span class="drawer-btn">Copier</span>
+          </div>
+        </div>
+        <div class="drawer-err">
+          <div>
+            <div>• row 1, module 3: unknown icon 'oven'. Did you mean: four, hotte?</div>
+            <div>• row 2, module 1: unknown color 'blue'; use one of ["bleu","bleuvert",…]</div>
+          </div>
+          <span class="drawer-btn fix">📋 Copier les erreurs pour l'IA</span>
+        </div>
+        <pre style="padding:10px 14px; color:#94a3b8;">format: 3cm
+modules_per_row: 13
+rows:
+  - - label: Interrupteur différentiel
+      size: 2
+    ...</pre>
+      </div>
+    </section>
+
+    <!-- PILLAR 4 -->
+    <section class="card" id="pillar-4">
+      <div class="section-head">
+        <div>
+          <h2>Pillar 4 — Optional Parser Hardening for Common LLM Hallucinations</h2>
+          <p>
+            Reviewing <code>src/panel.ts</code> reveals a few strict checks where LLMs frequently
+            slip up. Making the parser slightly more forgiving (while emitting clear warnings)
+            increases first-try success rates without sacrificing determinism.
+          </p>
+        </div>
+        <span class="badge badge-p1">P1 · Quality of Life</span>
+      </div>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Common LLM Mistake</th>
+              <th>Current Behavior in <code>src/panel.ts</code></th>
+              <th>Recommended Improvement</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>English color names (<code>blue</code>, <code>red</code>, <code>green</code>, <code>gray</code>, <code>purple</code>, <code>brown</code>)</td>
+              <td>Hard <code>PanelError</code> blocking render</td>
+              <td>Accept English aliases (or map case-insensitively: <code>Bleu</code> → <code>bleu</code>) and normalize on format/export.</td>
+            </tr>
+            <tr>
+              <td>Quoted numbers (<code>size: "2"</code> or <code>modules_per_row: "13"</code>)</td>
+              <td>Fails <code>typeof raw.size !== "number"</code></td>
+              <td>Coerce numeric strings like <code>"2"</code> when <code>/^\d+$/</code> matches.</td>
+            </tr>
+            <tr>
+              <td>Format casing / spacing (<code>3CM</code>, <code>1,8cm</code>)</td>
+              <td>Hard <code>PanelError</code></td>
+              <td>Normalize trim + lowercase + comma-to-dot (<code>"1,8cm"</code> → <code>"1.8cm"</code> — very common in French!).</td>
+            </tr>
+            <tr>
+              <td>English icon names (<code>oven</code>, <code>ev-charger</code>, <code>light</code>, <code>socket</code>)</td>
+              <td>Hard <code>PanelError</code> blocking the whole preview</td>
+              <td>Add top ~25 English aliases in <code>src/icons.ts</code> (since alias lookup is already accent/case-insensitive!), while keeping strict validation for truly unknown icons so typos are still caught.</td>
+            </tr>
+            <tr>
+              <td>Row object wrapper (<code>- modules: [...]</code>)</td>
+              <td><strong>Already supported!</strong> (<code>src/panel.ts:158</code>)</td>
+              <td>Keep as-is — great defensive design already in place.</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- PILLAR 5 -->
+    <section class="card" id="pillar-5">
+      <div class="section-head">
+        <div>
+          <h2>Pillar 5 — Zero-Cost Platform Presets, URL Import &amp; Dev Agents</h2>
+          <p>
+            Once the spec and prompt exist, you can distribute them where users already spend time
+            — still at <strong>$0 ongoing cost</strong>.
+          </p>
+        </div>
+        <span class="badge badge-p2">P2 · Growth &amp; Power Users</span>
+      </div>
+
+      <div class="grid-2">
+        <div class="mini-card">
+          <h3>🤖 Official Free AI Presets</h3>
+          <ul>
+            <li><strong>Custom GPT</strong> ("TableauFacile — Générateur YAML") on ChatGPT: free for any ChatGPT user to use; attach <code>llms.txt</code> as its Knowledge file.</li>
+            <li><strong>Gemini Gem</strong> &amp; <strong>Mistral Le Chat Agent</strong>: publish the same instructions + share links inside the "Assistant IA" modal.</li>
+            <li>Users don't even have to copy-paste a prompt—just click the link and upload a photo of their panel.</li>
+          </ul>
+        </div>
+        <div class="mini-card">
+          <h3>🔗 Hash-Based URL Import (<code>#yaml=...</code>)</h3>
+          <ul>
+            <li>Allow opening <code>/editeur#yaml=&lt;deflate-base64url&gt;</code> (client-side only; hash fragments are never sent to the server).</li>
+            <li>Enables sharing panels by link AND lets coding agents / Custom GPTs generate a clickable <em>"Ouvrir dans TableauFacile"</em> link.</li>
+          </ul>
+        </div>
+        <div class="mini-card">
+          <h3>🛠 <code>SKILL.md</code> / <code>AGENTS.md</code> for CLI &amp; Coding Agents</h3>
+          <ul>
+            <li>Add a concise skill/agent file to the GitHub repo documenting the YAML format and <code>etiquettes panel.yaml -o panel.pdf</code>.</li>
+            <li>Developers using Claude Code, Cursor, or Antigravity can ask their agent to generate and render a PDF in one shot.</li>
+          </ul>
+        </div>
+        <div class="mini-card">
+          <h3>🎨 Interactive Icon Cheat-Sheet Page / Copyable List</h3>
+          <ul>
+            <li>The CLI already has <code>etiquettes --list-icons</code>, but web users don't have a plain-text copyable icon list.</li>
+            <li>Serving <code>/icons.txt</code> (or including it in <code>/llms.txt</code>) gives both humans and AIs an always-accurate reference.</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <!-- ROADMAP -->
+    <section class="card" id="roadmap">
+      <div class="section-head">
+        <div>
+          <h2>Prioritized Implementation Roadmap</h2>
+          <p>
+            Phase 1 alone delivers ~80% of the value in roughly half a day of work, with zero
+            external dependencies and zero hosting cost.
+          </p>
+        </div>
+      </div>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Priority</th>
+              <th>Feature</th>
+              <th>Files to Create / Update</th>
+              <th>Effort</th>
+              <th>Impact</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><span class="badge badge-p0">P0 · Phase 1</span></td>
+              <td>Build-time generator for <code>/llms.txt</code> &amp; <code>/schema.json</code> + header comment on YAML export</td>
+              <td><code>scripts/generate-ai-docs.ts</code>, <code>package.json</code>, <code>web/src/lib/serialize.ts</code></td>
+              <td>~1–2 h</td>
+              <td><strong>Very High</strong> — Always in sync with code; enables URL-reading AIs &amp; IDE autocomplete.</td>
+            </tr>
+            <tr>
+              <td><span class="badge badge-p0">P0 · Phase 1</span></td>
+              <td>In-app <code>AiPromptModal.svelte</code> (Photo / Text / Edit modes + 1-click Copy + AI shortcuts)</td>
+              <td><code>web/src/components/AiPromptModal.svelte</code>, <code>App.svelte</code>, <code>TopBar.svelte</code>, <code>YamlDrawer.svelte</code></td>
+              <td>~2–3 h</td>
+              <td><strong>Very High</strong> — Makes BYO-AI discoverable and usable by non-technical homeowners.</td>
+            </tr>
+            <tr>
+              <td><span class="badge badge-p0">P0 · Phase 1</span></td>
+              <td>Smart Paste (strip <code>```yaml</code> fences/prose) + <strong>"Copier les erreurs pour l'IA"</strong> button</td>
+              <td><code>web/src/lib/ai-prompt.ts</code>, <code>web/src/components/YamlDrawer.svelte</code></td>
+              <td>~1 h</td>
+              <td><strong>High</strong> — Eliminates the two biggest copy/paste frustration points.</td>
+            </tr>
+            <tr>
+              <td><span class="badge badge-p1">P1 · Phase 2</span></td>
+              <td>Parser hardening (<code>1,8cm</code>, string numbers, case-insensitive/English color &amp; top icon aliases)</td>
+              <td><code>src/panel.ts</code>, <code>src/icons.ts</code>, <code>tests/etiquettes.test.ts</code></td>
+              <td>~1–2 h</td>
+              <td><strong>Medium-High</strong> — Higher first-try success rate on smaller/faster LLMs.</td>
+            </tr>
+            <tr>
+              <td><span class="badge badge-p2">P2 · Phase 3</span></td>
+              <td>Official Custom GPT / Gemini Gem + <code>#yaml=</code> URL import + FrontPage AI callout</td>
+              <td><code>web/src/App.svelte</code>, <code>FrontPage.svelte</code>, external GPT/Gem links</td>
+              <td>~2 h</td>
+              <td><strong>Medium</strong> — Great distribution &amp; shareability.</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- LIVE SAMPLE PROMPT -->
+    <section class="card" id="live-prompt">
+      <div class="section-head">
+        <div>
+          <h2>Ready-to-Test Prompt (Try It Now in ChatGPT or Gemini)</h2>
+          <p>
+            You can copy this French prompt right now, attach a photo of an electrical panel (or
+            describe one in plain text) in ChatGPT / Gemini / Claude, and paste the resulting YAML
+            straight into TableauFacile.
+          </p>
+        </div>
+        <span class="badge badge-p1">Live Prototype</span>
+      </div>
+
+      <div class="code-wrap">
+        <div class="code-bar">
+          <span>Prompt prêt à copier — Mode « Photo ou description libre » (3cm)</span>
+          <button type="button" class="copy-btn" data-copy="ready-prompt">Copy prompt</button>
+        </div>
+        <pre id="ready-prompt">Tu es un assistant spécialisé dans la création de fichiers YAML pour TableauFacile (générateur d'étiquettes de tableau électrique français au pas DIN 18 mm).
+
+À partir de la photo ou de la description que je vais te fournir, génère UNIQUEMENT un bloc de code ```yaml valide respectant strictement ces règles :
+
+1. Structure racine :
+   - title: "Mon tableau électrique"
+   - format: 3cm (options : 1.8cm, 3cm, 3cm-app, 5cm)
+   - modules_per_row: 13 (entier de 1 à 15, ou null)
+   - rows: liste de rangées (de haut en bas), chaque rangée est une liste de modules (de gauche à droite).
+
+2. Clés autorisées pour chaque module :
+   - icon: nom canonique d'icône (optionnel ; ne jamais inventer d'icône hors liste)
+   - label: libellé court en français (ex: "Prise de courant", "Éclairage", "Four")
+   - location: pièce ou détail (ex: "Cuisine", "Type A\n40A 30mA"). Utilise \n pour un retour à la ligne. (Ne pas utiliser si format = 1.8cm ou 3cm-app : mets alors la pièce dans label.)
+   - color: gris | bleu | ocre | violet | rouge | vert | marron | orange | bleuvert | #rrggbb
+   - size: nombre de modules DIN (défaut 1 ; mettre size: 2 pour les interrupteurs différentiels et appareils doubles)
+   - Emplacement vide : {}
+
+3. Conventions recommandées :
+   - Protections (interrupteur-differentiel, disjoncteur, parafoudre) : gris (ou sans couleur)
+   - Prises de courant : bleu
+   - Éclairage : vert
+   - Cuisson / gros électroménager : rouge
+   - Chauffage / clim / chauffe-eau : orange
+   - Réseau / borne VE / spécialisé : violet
+   - VMC / eau / extérieur : bleuvert
+
+4. Icônes principales disponibles (exemples) :
+   interrupteur-differentiel, disjoncteur, parafoudre, compteur, contacteur, telerupteur, horloge,
+   eclairage, prise, prise-specialisee, spot, applique, lampadaire, luminaire-ext,
+   plaque-cuisson, four, micro-ondes, hotte, refrigerateur, congelateur, lave-vaisselle, lave-linge, seche-linge,
+   radiateur, chauffage, chauffage-sol, chaudiere, pompe-a-chaleur, climatisation, chauffe-eau, seche-serviette, vmc, thermostat,
+   chargeur-voiture, portail, porte-garage, volets, piscine, arrosage, panneau-solaire, sonnette, visiophone,
+   box-internet, reseau, tv, alarme, camera, detecteur-fumee, domotique.
+
+Si un disjoncteur est illisible sur la photo, mets un label provisoire clair (ex: "À vérifier (16A)") plutôt que d'inventer.
+Réponds uniquement avec le bloc ```yaml final.</pre>
+      </div>
+    </section>
+
+    <footer>
+      Generated for <strong>TableauFacile</strong> (<code>etiquettes</code>) · Zero-cost BYO-AI architecture report
+    </footer>
+  </div>
+
+  <script>
+    document.querySelectorAll(".copy-btn").forEach((btn) => {
+      btn.addEventListener("click", async () => {
+        const targetId = btn.getAttribute("data-copy");
+        const el = targetId ? document.getElementById(targetId) : null;
+        if (!el) return;
+        const original = btn.textContent;
+        try {
+          await navigator.clipboard.writeText(el.textContent || "");
+          btn.textContent = "Copied!";
+          btn.classList.add("copied");
+          setTimeout(() => {
+            btn.textContent = original;
+            btn.classList.remove("copied");
+          }, 1600);
+        } catch {
+          btn.textContent = "Copy failed";
+          setTimeout(() => {
+            btn.textContent = original;
+          }, 1600);
+        }
+      });
+    });
+  </script>
+</body>
+</html>

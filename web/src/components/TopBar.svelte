@@ -21,6 +21,7 @@
     yamlErrorCount: number;
     onGoHome: () => void;
     onOpenHelp: () => void;
+    onOpenAi: () => void;
     onSelectPanel: (id: string) => void;
     onCreatePanel: (template: "blank" | "sample-3cm" | "sample-1.8cm") => void;
     onRenamePanel: (id: string, name: string) => void;
@@ -47,6 +48,7 @@
     yamlErrorCount,
     onGoHome,
     onOpenHelp,
+    onOpenAi,
     onSelectPanel,
     onCreatePanel,
     onRenamePanel,
@@ -320,6 +322,16 @@
         </button>
       {/each}
     </div>
+
+    <!-- Assistant IA (BYO-AI) -->
+    <button
+      type="button"
+      onclick={onOpenAi}
+      title="Générer ou modifier ce tableau avec ChatGPT, Gemini, Claude ou Le Chat"
+      class="inline-flex items-center gap-1 rounded-md border border-[#9cc7e0] bg-[#e6f2f9] px-2.5 py-1.5 text-xs font-semibold text-[#186b9c] transition hover:bg-[#d6eaf6]"
+    >
+      <span>✨ IA</span>
+    </button>
 
     <!-- Bouton Code YAML -->
     <button

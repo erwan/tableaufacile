@@ -1,0 +1,241 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://tableaufacile.caffeinelab.net/schema.json",
+  "title": "TableauFacile Panel Description",
+  "description": "Schema for TableauFacile (etiquettes) French electrical panel label descriptions.",
+  "type": "object",
+  "required": [
+    "rows"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "title": {
+      "type": "string",
+      "description": "PDF document title (metadata only, not printed on strips)."
+    },
+    "format": {
+      "type": "string",
+      "enum": [
+        "1.8cm",
+        "3cm",
+        "3cm-app",
+        "5cm"
+      ],
+      "default": "3cm",
+      "description": "Label strip height format."
+    },
+    "modules_per_row": {
+      "oneOf": [
+        {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 15
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": 13,
+      "description": "Pad each row with blank modules to this width (max 15 on A4 landscape), or null for no padding."
+    },
+    "cut_marks": {
+      "type": "boolean",
+      "default": true,
+      "description": "Draw cutting guides and corner ticks on the PDF."
+    },
+    "rows": {
+      "type": "array",
+      "minItems": 1,
+      "description": "List of DIN rail rows from top to bottom.",
+      "items": {
+        "oneOf": [
+          {
+            "type": "array",
+            "items": {
+              "$ref": "#/$defs/module"
+            }
+          },
+          {
+            "type": "object",
+            "required": [
+              "modules"
+            ],
+            "additionalProperties": false,
+            "properties": {
+              "modules": {
+                "type": "array",
+                "items": {
+                  "$ref": "#/$defs/module"
+                }
+              }
+            }
+          }
+        ]
+      }
+    }
+  },
+  "$defs": {
+    "module": {
+      "oneOf": [
+        {
+          "type": "null"
+        },
+        {
+          "type": "string",
+          "description": "Shorthand for a module with only a label (icon inferred if matched)."
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "icon": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "enum": [
+                "interrupteur-differentiel",
+                "disjoncteur",
+                "parafoudre",
+                "sectionneur",
+                "fusible",
+                "telerupteur",
+                "contacteur-hphc",
+                "contacteur-jour-nuit",
+                "contacteur-jour-nuit2",
+                "horloge",
+                "minuterie",
+                "compteur",
+                "delesteur",
+                "empty",
+                "none",
+                "eclairage",
+                "plafonnier",
+                "spot",
+                "applique",
+                "lampe",
+                "eclairage-exterieur",
+                "prise",
+                "prise-terre",
+                "prise-eu",
+                "prise-usb",
+                "alimentation",
+                "plaque-cuisson",
+                "plaque-induction",
+                "cuisiniere",
+                "four",
+                "micro-ondes",
+                "hotte",
+                "refrigerateur",
+                "refrigerateur2",
+                "congelateur",
+                "lave-vaisselle",
+                "lave-linge",
+                "seche-linge",
+                "cafetiere",
+                "cave-a-vin",
+                "radiateur",
+                "seche-serviette",
+                "plancher-chauffant",
+                "chaudiere",
+                "poele",
+                "chauffe-eau",
+                "pompe-a-chaleur",
+                "climatiseur",
+                "clim-exterieure",
+                "vmc",
+                "hvac",
+                "thermostat",
+                "pompe-eau",
+                "adoucisseur",
+                "extracteur",
+                "volets",
+                "stores",
+                "store-banne",
+                "portail",
+                "porte-garage",
+                "chargeur-voiture",
+                "piscine",
+                "spa",
+                "arrosage",
+                "jardin",
+                "abri-jardin",
+                "robot-tondeuse",
+                "solaire",
+                "batterie",
+                "groupe-electrogene",
+                "smart-home",
+                "box-internet",
+                "wifi",
+                "reseau",
+                "serveur",
+                "tv",
+                "antenne",
+                "sonnerie",
+                "interphone",
+                "visiophone",
+                "alarme",
+                "camera",
+                "detecteur-fumee",
+                "salon",
+                "chambre",
+                "bureau",
+                "salle-de-bain",
+                "baignoire",
+                "wc",
+                "escalier",
+                "atelier",
+                "aspirateur",
+                "ascenseur",
+                "ordinateur",
+                null
+              ],
+              "description": "Canonical icon ID (optional; inferred from label if omitted)."
+            },
+            "label": {
+              "type": "string",
+              "description": "Circuit or appliance label printed under the icon."
+            },
+            "location": {
+              "type": "string",
+              "description": "Room or extra notes in the colored band (supports \\n). Ignored in 1.8cm and 3cm-app."
+            },
+            "color": {
+              "oneOf": [
+                {
+                  "type": "null"
+                },
+                {
+                  "type": "string",
+                  "enum": [
+                    "bleu",
+                    "bleuvert",
+                    "gris",
+                    "marron",
+                    "ocre",
+                    "orange",
+                    "rouge",
+                    "vert",
+                    "violet"
+                  ]
+                },
+                {
+                  "type": "string",
+                  "pattern": "^#[0-9a-fA-F]{6}$"
+                }
+              ],
+              "description": "Named color or #rrggbb hex code."
+            },
+            "size": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 15,
+              "default": 1,
+              "description": "Width in DIN modules (18 mm each). Use 2 for differential switches."
+            }
+          }
+        }
+      ]
+    }
+  }
+}
