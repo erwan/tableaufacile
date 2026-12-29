@@ -4,6 +4,8 @@
   import type { StoredPanelMeta } from "../lib/storage.js";
   import IconGlyph from "./IconGlyph.svelte";
 
+  const REPO_URL = "https://github.com/erwan/tableaufacile";
+
   interface Props {
     userPanels: StoredPanelMeta[];
     activePanel: StoredPanelMeta | null;
@@ -47,7 +49,7 @@
     },
     {
       icon: "prise",
-      label: "Prise de courant",
+      label: "Prises",
       location: "Cuisine\nCellier",
       color: COLORS.bleu!,
       size: 1,
@@ -72,42 +74,31 @@
     id: FormatName;
     title: string;
     height: string;
-    popular?: boolean;
     description: string;
-    cta: string;
   }> = [
     {
       id: "1.8cm",
       title: "1.8 cm",
       height: "18 mm",
-      description:
-        "Porte-étiquettes fins. Pas de bandeau bas : la couleur habille directement le libellé.",
-      cta: "Démarrer en 1.8cm",
+      description: "Porte-étiquettes fins, sans bandeau emplacement.",
     },
     {
       id: "3cm",
       title: "3 cm",
       height: "30 mm",
-      popular: true,
-      description:
-        "Standard des tableaux modernes (Schneider Resi9, Legrand Drivia, Lexman).",
-      cta: "Démarrer en 3cm",
+      description: "Standard moderne (Resi9, Drivia, Lexman).",
     },
     {
       id: "3cm-app",
-      title: "3 cm Appareil",
+      title: "3 cm app",
       height: "30 mm",
-      description:
-        "Hauteur 3 cm avec grande icône très lisible et libellé seul, sans bandeau emplacement.",
-      cta: "Démarrer en 3cm-app",
+      description: "Grande icône et libellé seul, sans bandeau bas.",
     },
     {
       id: "5cm",
       title: "5 cm",
       height: "50 mm",
-      description:
-        "Anciens tableaux à grand porte-étiquette offrant un confort de lecture maximal.",
-      cta: "Démarrer en 5cm",
+      description: "Anciens tableaux à grand porte-étiquette.",
     },
   ];
 
@@ -116,339 +107,280 @@
   );
 </script>
 
-<div class="min-h-full bg-slate-50 text-slate-900">
-  <!-- Barre de navigation -->
-  <header class="sticky top-0 z-30 border-b border-slate-200 bg-white/95 backdrop-blur-xs">
-    <div class="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-4 px-5 py-3">
-      <a href="/" class="flex items-center gap-2 text-base font-extrabold text-[#186b9c]">
-        <span aria-hidden="true">⚡</span>
+<div class="flex min-h-full flex-col bg-white text-slate-900">
+  <!-- Barre supérieure sobre -->
+  <header class="border-b border-slate-200 bg-white">
+    <div class="mx-auto flex max-w-[840px] flex-wrap items-center justify-between gap-3 px-5 py-3">
+      <a href="/" class="flex items-center gap-1.5 text-sm font-extrabold text-slate-900">
+        <span class="text-[#186b9c]" aria-hidden="true">⚡</span>
         <span>TableauFacile</span>
       </a>
 
-      <nav class="flex flex-wrap items-center gap-5 text-xs font-semibold text-slate-600">
-        <a href="#comment-ca-marche" class="hover:text-[#186b9c]">Comment ça marche</a>
-        <a href="#formats" class="hover:text-[#186b9c]">Formats DIN</a>
-        <a href="#impression" class="hover:text-[#186b9c]">Impression</a>
-        <a href="#yaml" class="hover:text-[#186b9c]">YAML / CLI</a>
+      <nav class="flex flex-wrap items-center gap-4 text-xs font-medium text-slate-600">
+        <a
+          href={REPO_URL}
+          target="_blank"
+          rel="noopener noreferrer"
+          class="hover:text-slate-900"
+        >
+          GitHub (MIT)
+        </a>
+        <a
+          href="/llms.txt"
+          target="_blank"
+          rel="noopener noreferrer"
+          class="font-mono text-[11.5px] hover:text-slate-900"
+        >
+          /llms.txt
+        </a>
         <button
           type="button"
           onclick={onOpenEditor}
-          class="rounded-md bg-[#186b9c] px-3.5 py-1.5 text-xs font-semibold text-white shadow-2xs transition hover:bg-[#13567e]"
+          class="rounded-md bg-[#186b9c] px-3 py-1.5 text-xs font-semibold text-white transition hover:bg-[#13567e]"
         >
-          Ouvrir l'éditeur →
+          Ouvrir l'éditeur
         </button>
       </nav>
     </div>
   </header>
 
-  <!-- Bandeau de reprise pour les utilisateurs déjà venus -->
-  {#if primaryResumePanel}
-    <div class="border-b border-[#bcd9eb] bg-[#e6f2f9] px-5 py-2.5 text-xs text-[#0f4c70]">
-      <div class="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-3">
-        <div class="flex flex-wrap items-center gap-2">
-          <span class="font-bold">Bon retour !</span>
-          <span>
-            Vous avez {userPanels.length} tableau{userPanels.length > 1 ? "x" : ""} enregistré{userPanels.length > 1 ? "s" : ""} dans ce navigateur :
-          </span>
+  <main class="mx-auto w-full max-w-[840px] flex-1 px-5 py-8 sm:py-10">
+    <!-- Reprise discrète si l'utilisateur a déjà un tableau enregistré -->
+    {#if primaryResumePanel}
+      <div class="mb-6 flex flex-wrap items-center justify-between gap-3 rounded-lg border border-slate-200 bg-slate-50 px-3.5 py-2.5 text-xs text-slate-600">
+        <div>
+          Tableau enregistré dans ce navigateur :
           <strong class="text-slate-900">{primaryResumePanel.name}</strong>
-          <span class="text-[#186b9c]">
+          <span class="text-slate-500">
             ({primaryResumePanel.format} · {primaryResumePanel.rowCount} rangée{primaryResumePanel.rowCount > 1 ? "s" : ""})
           </span>
         </div>
-
-        <div class="flex flex-wrap items-center gap-2">
+        <div class="flex items-center gap-3">
           <button
             type="button"
             onclick={() => onResumePanel(primaryResumePanel.id)}
-            class="rounded-md bg-[#186b9c] px-3 py-1.5 text-xs font-semibold text-white shadow-2xs hover:bg-[#13567e]"
+            class="font-semibold text-[#186b9c] hover:underline"
           >
-            Reprendre « {primaryResumePanel.name} » →
+            Reprendre →
           </button>
           {#if userPanels.length > 1}
             <button
               type="button"
               onclick={onOpenEditor}
-              class="rounded-md border border-[#9cc7e0] bg-white px-2.5 py-1.5 text-xs font-semibold text-[#186b9c] hover:bg-slate-50"
+              class="text-slate-500 hover:text-slate-900 hover:underline"
             >
-              Tous mes tableaux ({userPanels.length})
+              Tous ({userPanels.length})
             </button>
           {/if}
         </div>
       </div>
-    </div>
-  {/if}
+    {/if}
 
-  <!-- Hero -->
-  <section class="border-b border-slate-200 bg-gradient-to-b from-slate-50 to-white px-5 py-12 lg:py-16">
-    <div class="mx-auto grid max-w-6xl items-center gap-10 lg:grid-cols-[1.15fr_1fr]">
-      <div>
-        <div class="mb-3 inline-flex items-center gap-1.5 rounded-full bg-[#e6f2f9] px-3 py-1 text-[11px] font-bold uppercase tracking-wide text-[#186b9c]">
-          Pas DIN exact · 18 mm / module
-        </div>
+    <!-- En-tête direct -->
+    <section>
+      <h1 class="text-2xl font-extrabold tracking-tight text-slate-900 sm:text-3xl">
+        Étiquettes de tableau électrique au pas DIN
+      </h1>
 
-        <h1 class="text-3xl font-extrabold tracking-tight text-slate-900 sm:text-4xl">
-          Des étiquettes aux cotes exactes pour votre tableau électrique
-        </h1>
+      <p class="mt-2.5 max-w-2xl text-sm leading-relaxed text-slate-600">
+        Composez vos rangées ({ICON_CATALOG.length} icônes vectorielles) ou éditez un fichier YAML,
+        puis générez un PDF A4 prêt à imprimer et découper. Tout s'exécute localement dans votre navigateur.
+      </p>
 
-        <p class="mt-4 max-w-xl text-sm leading-relaxed text-slate-600 sm:text-base">
-          Composez vos rangées visuellement avec {ICON_CATALOG.length} icônes vectorielles normalisées,
-          choisissez la hauteur de votre porte-étiquette et téléchargez un PDF A4 prêt à imprimer et découper.
-        </p>
-
-        <div class="mt-6 flex flex-wrap items-center gap-3">
-          <button
-            type="button"
-            onclick={() => onStartBlank("3cm")}
-            class="rounded-lg bg-[#186b9c] px-4 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:bg-[#13567e]"
-          >
-            ⚡ Créer mon tableau
-          </button>
-          <button
-            type="button"
-            onclick={onStartSample}
-            class="rounded-lg border border-slate-300 bg-white px-4 py-2.5 text-sm font-semibold text-slate-700 shadow-2xs transition hover:bg-slate-50"
-          >
-            Essayer avec un exemple
-          </button>
-          <button
-            type="button"
-            onclick={onImportYaml}
-            class="rounded-lg bg-slate-100 px-3.5 py-2.5 text-sm font-semibold text-slate-700 transition hover:bg-slate-200"
-          >
-            ↑ Importer un .yaml
-          </button>
-        </div>
-
-        <div class="mt-6 flex flex-wrap gap-2 text-xs font-medium text-slate-600">
-          <span class="rounded-full bg-slate-100 px-2.5 py-1">✓ 100 % gratuit</span>
-          <span class="rounded-full bg-slate-100 px-2.5 py-1">✓ Sans compte</span>
-          <span class="rounded-full bg-slate-100 px-2.5 py-1">✓ Données stockées en local</span>
-          <span class="rounded-full bg-slate-100 px-2.5 py-1">✓ PDF vectoriel A4</span>
-        </div>
-      </div>
-
-      <!-- Aperçu réaliste d'un bandeau DIN -->
-      <div class="flex flex-col items-center lg:items-end">
-        <div class="w-full max-w-lg rounded-xl border border-dashed border-slate-400 bg-white p-4 shadow-md">
-          <div class="overflow-x-auto">
-            <div class="mx-auto flex w-fit items-stretch">
-              {#each heroModules as mod}
-                <div
-                  style="width: {mod.size * 68}px;"
-                  class="flex shrink-0 flex-col border-t-2 border-r border-slate-800 bg-white text-center first:border-l"
-                >
-                  <div class="flex h-10 items-center justify-center p-1 text-slate-900">
-                    <IconGlyph name={mod.icon} class="h-6 w-6" />
-                  </div>
-                  <div class="flex h-7 items-center justify-center px-1 text-[9.5px] font-semibold leading-tight text-slate-900">
-                    <span class="line-clamp-2">{mod.label}</span>
-                  </div>
-                  <div
-                    style="background-color: {mod.color};"
-                    class="flex h-10 items-center justify-center border-r border-white/75 px-1 text-[9.5px] font-bold leading-tight text-white"
-                  >
-                    <span class="whitespace-pre-line">{mod.location}</span>
-                  </div>
-                </div>
-              {/each}
-            </div>
-          </div>
-
-          <div class="mt-3 flex flex-wrap items-center justify-between gap-2 font-mono text-[11px] text-slate-500">
-            <span class="font-bold text-[#186b9c]">↔ 1 module = 18 mm exacts</span>
-            <span>Format 3cm · Repères de coupe inclus</span>
-          </div>
-        </div>
-        <p class="mt-2.5 text-center text-xs text-slate-500 lg:text-right">
-          Rendu fidèle au PDF généré : les textes s'ajustent automatiquement à la largeur du module.
-        </p>
-      </div>
-    </div>
-  </section>
-
-  <!-- Comment ça marche + Règle d'impression -->
-  <section id="comment-ca-marche" class="border-b border-slate-200 bg-white px-5 py-12">
-    <div class="mx-auto max-w-6xl">
-      <div class="mb-7">
-        <h2 class="text-xl font-bold tracking-tight text-slate-900">Comment ça marche en 3 étapes</h2>
-        <p class="mt-1 text-sm text-slate-500">
-          De votre tableau électrique au bandeau découpé en moins de 10 minutes.
-        </p>
-      </div>
-
-      <div class="grid gap-5 md:grid-cols-3">
-        <div class="rounded-xl border border-slate-200 bg-slate-50 p-5">
-          <div class="mb-3 flex h-7 w-7 items-center justify-center rounded-full bg-[#186b9c] text-xs font-extrabold text-white">
-            1
-          </div>
-          <h3 class="text-sm font-bold text-slate-900">Mesurez &amp; composez</h3>
-          <p class="mt-1.5 text-xs leading-relaxed text-slate-600">
-            Mesurez la hauteur de la fenêtre porte-étiquette de votre tableau (3 cm sur la majorité des
-            tableaux récents), puis ajoutez vos disjoncteurs par glisser-déposer.
-          </p>
-        </div>
-
-        <div id="impression" class="rounded-xl border border-[#bcd9eb] bg-[#f4f9fd] p-5">
-          <div class="mb-3 flex h-7 w-7 items-center justify-center rounded-full bg-[#186b9c] text-xs font-extrabold text-white">
-            2
-          </div>
-          <h3 class="text-sm font-bold text-slate-900">Imprimez en A4 paysage à 100 %</h3>
-          <p class="mt-1.5 text-xs leading-relaxed text-slate-700">
-            Téléchargez le PDF et imprimez-le en <strong>A4 paysage à « Taille réelle / 100 % »</strong>.
-            Désactivez <em>Ajuster à la page</em> pour conserver exactement 18 mm par module (234 mm pour 13 modules).
-          </p>
-        </div>
-
-        <div class="rounded-xl border border-slate-200 bg-slate-50 p-5">
-          <div class="mb-3 flex h-7 w-7 items-center justify-center rounded-full bg-[#186b9c] text-xs font-extrabold text-white">
-            3
-          </div>
-          <h3 class="text-sm font-bold text-slate-900">Découpez &amp; glissez</h3>
-          <p class="mt-1.5 text-xs leading-relaxed text-slate-600">
-            Coupez le long des repères gris. Astuce : imprimez sur du papier un peu épais
-            (<strong>120–160 g/m²</strong>) ou protégez la bandelette au ruban adhésif transparent.
-          </p>
-        </div>
-      </div>
-    </div>
-  </section>
-
-  <!-- Comparatif visuel des 4 formats -->
-  <section id="formats" class="border-b border-slate-200 bg-slate-50 px-5 py-12">
-    <div class="mx-auto max-w-6xl">
-      <div class="mb-7">
-        <h2 class="text-xl font-bold tracking-tight text-slate-900">Quel format choisir pour votre tableau ?</h2>
-        <p class="mt-1 text-sm text-slate-500">
-          Cliquez sur un format pour ouvrir l'éditeur directement configuré à la bonne hauteur.
-        </p>
-      </div>
-
-      <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-        {#each formatCards as card (card.id)}
-          <div
-            class="flex flex-col justify-between gap-4 rounded-xl border bg-white p-4 shadow-2xs transition hover:shadow-sm {card.popular
-              ? 'border-[#186b9c] ring-1 ring-[#186b9c]/20'
-              : 'border-slate-200'}"
-          >
-            <div>
-              <div class="flex items-center justify-between gap-2">
-                <h3 class="text-base font-bold text-slate-900">{card.title}</h3>
-                {#if card.popular}
-                  <span class="rounded-full bg-[#e6f2f9] px-2 py-0.5 text-[10px] font-bold text-[#186b9c]">
-                    Le plus courant
-                  </span>
-                {:else}
-                  <span class="font-mono text-[11px] text-slate-500">{card.height}</span>
-                {/if}
-              </div>
-
-              <!-- Aperçu proportionnel -->
-              <div class="mt-3 flex h-24 items-end justify-center rounded-lg bg-slate-50 p-2.5">
-                {#if card.id === "1.8cm"}
-                  <div class="flex w-16 flex-col border border-slate-800 bg-white text-center">
-                    <div class="flex h-6 items-center justify-center text-slate-900">
-                      <IconGlyph name="prise" class="h-4 w-4" />
-                    </div>
-                    <div
-                      style="background-color: {COLORS.bleu};"
-                      class="flex h-5 items-center justify-center text-[8px] font-bold text-white"
-                    >
-                      Prises
-                    </div>
-                  </div>
-                {:else if card.id === "3cm"}
-                  <div class="flex w-16 flex-col border border-slate-800 bg-white text-center">
-                    <div class="flex h-6 items-center justify-center text-slate-900">
-                      <IconGlyph name="prise" class="h-4 w-4" />
-                    </div>
-                    <div class="flex h-4 items-center justify-center text-[8px] font-semibold text-slate-900">
-                      Prises
-                    </div>
-                    <div
-                      style="background-color: {COLORS.bleu};"
-                      class="flex h-7 items-center justify-center text-[8px] font-bold text-white"
-                    >
-                      Cuisine
-                    </div>
-                  </div>
-                {:else if card.id === "3cm-app"}
-                  <div class="flex w-16 flex-col border border-slate-800 bg-white text-center">
-                    <div class="flex h-10 items-center justify-center text-slate-900">
-                      <IconGlyph name="prise" class="h-6 w-6" />
-                    </div>
-                    <div class="flex h-7 items-center justify-center text-[8.5px] font-semibold text-slate-900">
-                      Prises
-                    </div>
-                  </div>
-                {:else}
-                  <div class="flex w-16 flex-col border border-slate-800 bg-white text-center">
-                    <div class="flex h-8 items-center justify-center text-slate-900">
-                      <IconGlyph name="prise" class="h-5 w-5" />
-                    </div>
-                    <div class="flex h-4 items-center justify-center text-[8px] font-semibold text-slate-900">
-                      Prises
-                    </div>
-                    <div
-                      style="background-color: {COLORS.bleu};"
-                      class="flex h-9 items-center justify-center text-[8.5px] font-bold text-white"
-                    >
-                      Cuisine
-                    </div>
-                  </div>
-                {/if}
-              </div>
-
-              <p class="mt-3 text-xs leading-relaxed text-slate-600">{card.description}</p>
-            </div>
-
-            <button
-              type="button"
-              onclick={() => onStartBlank(card.id)}
-              class="w-full rounded-lg px-3 py-2 text-xs font-semibold transition {card.popular
-                ? 'bg-[#186b9c] text-white hover:bg-[#13567e]'
-                : 'border border-slate-300 bg-white text-slate-700 hover:border-[#186b9c] hover:text-[#186b9c]'}"
-            >
-              {card.cta} →
-            </button>
-          </div>
-        {/each}
-      </div>
-    </div>
-  </section>
-
-  <!-- Bandeau YAML / CLI pour utilisateurs avancés -->
-  <section id="yaml" class="bg-[#1b2130] px-5 py-8 text-slate-200">
-    <div class="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-5">
-      <div class="max-w-2xl">
-        <h2 class="text-sm font-bold text-white">
-          &lt;/&gt; Mode avancé : YAML bidirectionnel &amp; CLI open-source
-        </h2>
-        <p class="mt-1 text-xs leading-relaxed text-slate-400">
-          Sauvegardez la description de votre tableau en fichier <code class="rounded bg-slate-800 px-1 py-0.5 text-slate-200">.yaml</code>,
-          versionnez-la dans Git, ou glissez-déposez un fichier existant directement dans l'éditeur.
-        </p>
-      </div>
-
-      <div class="flex flex-wrap items-center gap-2.5">
+      <div class="mt-5 flex flex-wrap items-center gap-2.5">
+        <button
+          type="button"
+          onclick={() => onStartBlank("3cm")}
+          class="rounded-md bg-[#186b9c] px-4 py-2 text-xs font-semibold text-white transition hover:bg-[#13567e] sm:text-sm"
+        >
+          Nouveau tableau (3cm)
+        </button>
+        <button
+          type="button"
+          onclick={onStartSample}
+          class="rounded-md border border-slate-300 bg-white px-3.5 py-2 text-xs font-semibold text-slate-700 transition hover:border-slate-400 hover:bg-slate-50 sm:text-sm"
+        >
+          Ouvrir un exemple
+        </button>
         <button
           type="button"
           onclick={onImportYaml}
-          class="rounded-md border border-slate-600 bg-slate-800 px-3.5 py-2 text-xs font-semibold text-white transition hover:border-slate-400 hover:bg-slate-700"
+          class="rounded-md px-3 py-2 text-xs font-semibold text-slate-600 transition hover:bg-slate-100 hover:text-slate-900 sm:text-sm"
         >
-          ↑ Importer un .yaml
-        </button>
-        <button
-          type="button"
-          onclick={onOpenEditor}
-          class="rounded-md border border-slate-600 px-3.5 py-2 text-xs font-semibold text-slate-200 transition hover:border-slate-400 hover:text-white"
-        >
-          Ouvrir l'éditeur →
+          Importer un .yaml
         </button>
       </div>
-    </div>
-  </section>
 
-  <footer class="border-t border-slate-200 bg-white px-5 py-5 text-center text-xs text-slate-500">
-    ⚡ TableauFacile — Génération PDF 100 % locale dans votre navigateur · Aucune donnée envoyée sur un serveur
+      <!-- Aperçu réaliste d'un bandeau DIN -->
+      <div class="mt-7 rounded-xl border border-dashed border-slate-300 bg-slate-50 px-4 pt-5 pb-3">
+        <div class="overflow-x-auto">
+          <div class="mx-auto flex w-fit items-stretch">
+            {#each heroModules as mod}
+              <div
+                style="width: {mod.size * 68}px;"
+                class="flex shrink-0 flex-col border-t-2 border-r border-slate-800 bg-white text-center first:border-l"
+              >
+                <div class="flex h-10 items-center justify-center p-1 text-slate-900">
+                  <IconGlyph name={mod.icon} class="h-6 w-6" />
+                </div>
+                <div class="flex h-7 items-center justify-center px-1 text-[9.5px] font-semibold leading-tight text-slate-900">
+                  <span class="line-clamp-2">{mod.label}</span>
+                </div>
+                <div
+                  style="background-color: {mod.color};"
+                  class="flex h-10 items-center justify-center border-r border-white/75 px-1 text-[9.5px] font-bold leading-tight text-white"
+                >
+                  <span class="whitespace-pre-line">{mod.location}</span>
+                </div>
+              </div>
+            {/each}
+          </div>
+        </div>
+
+        <div class="mt-3.5 flex flex-wrap items-center justify-between gap-2 font-mono text-[11px] text-slate-500">
+          <span>1 module = 18 mm exacts (pas DIN)</span>
+          <span>Format 3cm · Repères de coupe inclus</span>
+        </div>
+      </div>
+    </section>
+
+    <hr class="my-8 border-slate-200" />
+
+    <!-- Formats : 4 tuiles sobres cliquables -->
+    <section id="formats">
+      <h2 class="text-sm font-bold text-slate-900">
+        Formats disponibles
+        <span class="font-normal text-slate-500">— cliquez pour démarrer à la bonne hauteur</span>
+      </h2>
+
+      <div class="mt-3 grid grid-cols-2 gap-2.5 sm:grid-cols-4">
+        {#each formatCards as card (card.id)}
+          <button
+            type="button"
+            onclick={() => onStartBlank(card.id)}
+            class="flex flex-col gap-2 rounded-lg border border-slate-200 bg-white p-3 text-left transition hover:border-[#186b9c] hover:bg-[#f8fbfd]"
+          >
+            <div class="flex items-baseline justify-between gap-1">
+              <span class="text-xs font-bold text-slate-900">{card.title}</span>
+              <span class="font-mono text-[10.5px] text-slate-500">{card.height}</span>
+            </div>
+
+            <div class="flex h-20 items-end justify-center rounded-md bg-slate-50 p-2">
+              {#if card.id === "1.8cm"}
+                <div class="flex w-14 flex-col border border-slate-800 bg-white text-center">
+                  <div class="flex h-5 items-center justify-center text-slate-900">
+                    <IconGlyph name="prise" class="h-3.5 w-3.5" />
+                  </div>
+                  <div
+                    style="background-color: {COLORS.bleu};"
+                    class="flex h-4 items-center justify-center text-[7.5px] font-bold text-white"
+                  >
+                    Prises
+                  </div>
+                </div>
+              {:else if card.id === "3cm"}
+                <div class="flex w-14 flex-col border border-slate-800 bg-white text-center">
+                  <div class="flex h-5 items-center justify-center text-slate-900">
+                    <IconGlyph name="prise" class="h-3.5 w-3.5" />
+                  </div>
+                  <div class="flex h-3.5 items-center justify-center text-[7.5px] font-semibold text-slate-900">
+                    Prises
+                  </div>
+                  <div
+                    style="background-color: {COLORS.bleu};"
+                    class="flex h-6 items-center justify-center text-[7.5px] font-bold text-white"
+                  >
+                    Cuisine
+                  </div>
+                </div>
+              {:else if card.id === "3cm-app"}
+                <div class="flex w-14 flex-col border border-slate-800 bg-white text-center">
+                  <div class="flex h-9 items-center justify-center text-slate-900">
+                    <IconGlyph name="prise" class="h-5 w-5" />
+                  </div>
+                  <div class="flex h-5.5 items-center justify-center text-[8px] font-semibold text-slate-900">
+                    Prises
+                  </div>
+                </div>
+              {:else}
+                <div class="flex w-14 flex-col border border-slate-800 bg-white text-center">
+                  <div class="flex h-6.5 items-center justify-center text-slate-900">
+                    <IconGlyph name="prise" class="h-4 w-4" />
+                  </div>
+                  <div class="flex h-3.5 items-center justify-center text-[7.5px] font-semibold text-slate-900">
+                    Prises
+                  </div>
+                  <div
+                    style="background-color: {COLORS.bleu};"
+                    class="flex h-7.5 items-center justify-center text-[7.5px] font-bold text-white"
+                  >
+                    Cuisine
+                  </div>
+                </div>
+              {/if}
+            </div>
+
+            <p class="text-[11px] leading-snug text-slate-500">{card.description}</p>
+          </button>
+        {/each}
+      </div>
+    </section>
+
+    <hr class="my-8 border-slate-200" />
+
+    <!-- Deux colonnes utiles : Impression + YAML / CLI / IA -->
+    <section class="grid gap-6 sm:grid-cols-2">
+      <div id="impression">
+        <h2 class="text-sm font-bold text-slate-900">Conseils d'impression</h2>
+        <ul class="mt-2.5 list-disc space-y-1.5 pl-4 text-xs leading-relaxed text-slate-600">
+          <li>
+            Imprimez en <strong class="text-slate-900">A4 paysage à 100 % (taille réelle)</strong>,
+            sans « Ajuster à la page ».
+          </li>
+          <li>
+            Vérifiez la largeur : 13 modules doivent mesurer exactement
+            <strong class="text-slate-900">234 mm</strong>.
+          </li>
+          <li>
+            Du papier <strong class="text-slate-900">120–160 g/m²</strong> (ou un ruban adhésif
+            transparent) facilite la mise en place.
+          </li>
+        </ul>
+      </div>
+
+      <div id="yaml">
+        <h2 class="text-sm font-bold text-slate-900">Fichier YAML, CLI &amp; IA</h2>
+        <p class="mt-2.5 text-xs leading-relaxed text-slate-600">
+          Le tableau est un simple fichier <code class="rounded bg-slate-100 px-1 py-0.5 font-mono text-[11px] text-slate-900">.yaml</code>
+          versionnable dans Git. Vous pouvez aussi générer le PDF en ligne de commande ou depuis une photo via votre IA
+          (<a href="/llms.txt" target="_blank" rel="noopener noreferrer" class="font-mono text-[11px] text-[#186b9c] hover:underline">/llms.txt</a>).
+        </p>
+        <pre class="mt-2.5 overflow-x-auto rounded-lg border border-slate-200 bg-slate-50 px-3 py-2 font-mono text-[11px] text-slate-800">npm run etiquettes -- panel.yaml -o panel.pdf</pre>
+      </div>
+    </section>
+  </main>
+
+  <footer class="border-t border-slate-200 bg-slate-50 px-5 py-3.5 text-[11.5px] text-slate-500">
+    <div class="mx-auto flex max-w-[840px] flex-wrap items-center justify-between gap-2">
+      <span>TableauFacile · Licence MIT · Génération PDF locale dans le navigateur</span>
+      <div class="flex items-center gap-4">
+        <a
+          href={REPO_URL}
+          target="_blank"
+          rel="noopener noreferrer"
+          class="hover:text-[#186b9c] hover:underline"
+        >
+          Code source (GitHub)
+        </a>
+        <a
+          href="/llms.txt"
+          target="_blank"
+          rel="noopener noreferrer"
+          class="hover:text-[#186b9c] hover:underline"
+        >
+          Spec /llms.txt
+        </a>
+      </div>
+    </div>
   </footer>
 </div>
