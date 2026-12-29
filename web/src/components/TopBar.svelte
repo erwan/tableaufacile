@@ -5,7 +5,6 @@
   const FORMAT_TOOLTIPS: Record<FormatName, string> = {
     "1.8cm": "1.8cm (18 mm) — Porte-étiquettes fins, couleur sur le libellé",
     "3cm": "3cm (30 mm) — Standard moderne (Resi9, Drivia, Lexman)",
-    "3cm-app": "3cm-app (30 mm) — Grande icône, sans bandeau emplacement",
     "5cm": "5cm (50 mm) — Anciens tableaux à grand porte-étiquette",
   };
 

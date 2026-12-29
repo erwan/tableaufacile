@@ -45,14 +45,13 @@ When a user shares a photo of their electrical panel, describes their breakers i
 3. Standard French differential switches (\`interrupteur-differentiel\`) occupy **2 modules** (\`size: 2\`).
 4. Use \`{}\` (in YAML) or an empty entry \`;;\` (in URL hash) for unused/blank breaker slots.
 5. Max **15 modules** per row on A4 landscape (\`modules_per_row\` defaults to \`13\`).
-6. Formats \`1.8cm\` and \`3cm-app\` have **no location band**: fold room names into \`label\` instead of using \`location\`.
+6. Format \`1.8cm\` has **no location band**: fold room names into \`label\` instead of using \`location\`.
 
 ---
 
 ## Formats
 - \`3cm\` (default, 30 mm): icon (10 mm) + label (7 mm) + colored location band (13 mm). Standard modern panels (Schneider Resi9, Legrand Drivia, Lexman).
 - \`1.8cm\` (18 mm): icon (10 mm) + colored label (8 mm). No location band.
-- \`3cm-app\` (30 mm): large icon (18 mm) + label (12 mm). No location band.
 - \`5cm\` (50 mm): large icon (18 mm) + label (10 mm) + colored location band (22 mm). Older panels.
 
 ---
@@ -70,7 +69,7 @@ When a user shares a photo of their electrical panel, describes their breakers i
 ### Module keys
 - \`icon\`: canonical icon ID from catalog below (optional; inferred from \`label\` if exact match)
 - \`label\`: string — short French circuit/appliance name
-- \`location\`: string — room or details (use \`\\n\` for a line break; ignored in \`1.8cm\` / \`3cm-app\`)
+- \`location\`: string — room or details (use \`\\n\` for a line break; ignored in \`1.8cm\`)
 - \`color\`: named color below or \`#rrggbb\` hex (default \`gris\`)
 - \`size\`: integer >= 1 (default \`1\`; use \`2\` for double-width modules)
 
@@ -96,7 +95,7 @@ ${SITE_URL}/editeur#f=3cm&m=13&t=Mon+tableau&r=ROW1&r=ROW2
 \`\`\`
 
 Parameters (in the \`#\` fragment):
-- \`f\`: format (\`3cm\`, \`1.8cm\`, \`3cm-app\`, \`5cm\`)
+- \`f\`: format (\`3cm\`, \`1.8cm\`, \`5cm\`)
 - \`m\`: \`modules_per_row\` (integer \`1..15\` or \`null\`)
 - \`t\`: optional title (spaces as \`+\`)
 - \`r\`: one parameter per row (repeat \`&r=...\` for each row)
@@ -237,7 +236,7 @@ function buildJsonSchema() {
               location: {
                 type: "string",
                 description:
-                  "Room or extra notes in the colored band (supports \\n). Ignored in 1.8cm and 3cm-app.",
+                  "Room or extra notes in the colored band (supports \\n). Ignored in 1.8cm.",
               },
               color: {
                 oneOf: [

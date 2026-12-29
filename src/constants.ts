@@ -53,7 +53,6 @@ export const FORMATS = {
   // the same 10 mm as 3cm, so the pictogram comes out the same size.
   "1.8cm": makeFormat(10 * MM, 8 * MM, null, true),
   "3cm": makeFormat(10 * MM, 7 * MM, 13 * MM, false),
-  "3cm-app": makeFormat(18 * MM, 12 * MM, null, false),
   "5cm": makeFormat(18 * MM, 10 * MM, 22 * MM, false),
 } as const satisfies Record<string, FormatSpec>;
 

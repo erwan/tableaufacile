@@ -89,12 +89,6 @@
       description: "Standard moderne (Resi9, Drivia, Lexman).",
     },
     {
-      id: "3cm-app",
-      title: "3 cm app",
-      height: "30 mm",
-      description: "Grande icône et libellé seul, sans bandeau bas.",
-    },
-    {
       id: "5cm",
       title: "5 cm",
       height: "50 mm",
@@ -253,7 +247,7 @@
         <span class="font-normal text-slate-500">— cliquez pour démarrer à la bonne hauteur</span>
       </h2>
 
-      <div class="mt-3 grid grid-cols-2 gap-2.5 sm:grid-cols-4">
+      <div class="mt-3 grid grid-cols-1 gap-2.5 sm:grid-cols-3">
         {#each formatCards as card (card.id)}
           <button
             type="button"
@@ -291,15 +285,6 @@
                     class="flex h-6 items-center justify-center text-[7.5px] font-bold text-white"
                   >
                     Cuisine
-                  </div>
-                </div>
-              {:else if card.id === "3cm-app"}
-                <div class="flex w-14 flex-col border border-slate-800 bg-white text-center">
-                  <div class="flex h-9 items-center justify-center text-slate-900">
-                    <IconGlyph name="prise" class="h-5 w-5" />
-                  </div>
-                  <div class="flex h-5.5 items-center justify-center text-[8px] font-semibold text-slate-900">
-                    Prises
                   </div>
                 </div>
               {:else}

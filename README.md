@@ -71,7 +71,7 @@ and the tool exits with status `2` without writing a PDF.
 | Key | Type | Default | Meaning |
 | --- | --- | --- | --- |
 | `rows` | list | *required* | List of rows, each a list of modules |
-| `format` | `1.8cm` \| `3cm` \| `3cm-app` \| `5cm` | `3cm` | Label height |
+| `format` | `1.8cm` \| `3cm` \| `5cm` | `3cm` | Label height |
 | `modules_per_row` | int \| `null` | `13` | Pad each row with blanks to this width. `null` keeps rows as written |
 | `cut_marks` | bool | `true` | Draw cutting guides and corner ticks |
 | `title` | string | — | PDF document title (not printed on the labels) |
@@ -81,7 +81,7 @@ and the tool exits with status `2` without writing a PDF.
 | Key | Type | Default | Meaning |
 | --- | --- | --- | --- |
 | `label` | string | `""` | Text under the icon. Black on white, or white on `color` in `1.8cm` |
-| `location` | string | `""` | Text in the coloured band. `\n` forces a line break. Not printed by `1.8cm` or `3cm-app` |
+| `location` | string | `""` | Text in the coloured band. `\n` forces a line break. Not printed by `1.8cm` |
 | `icon` | string | inferred from `label` | Icon name or French appliance name |
 | `color` | name \| `#rrggbb` | `#666666` | Colour of the location band — or of the label band in `1.8cm` |
 | `size` | int ≥ 1 | `1` | Module width. `2` is a double module |
@@ -134,7 +134,6 @@ See [`sample.yaml`](sample.yaml) for a complete four-row panel.
 | --- | --- | --- | --- | --- | --- |
 | `1.8cm` | 10 mm | 8 mm | — | **18 mm** | Shallow label slots; colour moves onto the label |
 | `3cm` | 10 mm | 7 mm | 13 mm | **30 mm** | Modern panels (Resi9, Drivia, Lexman) |
-| `3cm-app` | 18 mm | 12 mm | — | **30 mm** | Modern panels, big icon, no location band |
 | `5cm` | 18 mm | 10 mm | 22 mm | **50 mm** | Older panels with a taller label slot |
 
 Measure the label slot on your panel before choosing.
@@ -160,7 +159,7 @@ still carries `location` values renders fine but warns:
 etiquettes: warning: format '1.8cm' has no location band: 25 'location' value(s) will not be printed
 ```
 
-The same warning applies to `3cm-app`. See [`sample-1.8cm.yaml`](sample-1.8cm.yaml)
+See [`sample-1.8cm.yaml`](sample-1.8cm.yaml)
 for a complete panel.
 
 ## Colours

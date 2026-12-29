@@ -74,7 +74,7 @@
 
         <!-- Formats -->
         <section>
-          <h3 class="mb-2 font-bold text-slate-900">📏 Hauteur des 4 formats</h3>
+          <h3 class="mb-2 font-bold text-slate-900">📏 Hauteur des 3 formats</h3>
           <div class="overflow-hidden rounded-lg border border-slate-200">
             <table class="w-full border-collapse text-left text-xs">
               <thead class="bg-slate-50 text-[11px] uppercase tracking-wide text-slate-500">
@@ -94,11 +94,6 @@
                   <td class="px-3 py-2 font-mono font-semibold text-[#186b9c]">3cm</td>
                   <td class="px-3 py-2">30 mm</td>
                   <td class="px-3 py-2">Standard moderne (Schneider Resi9, Legrand Drivia, Lexman)</td>
-                </tr>
-                <tr>
-                  <td class="px-3 py-2 font-mono font-semibold text-slate-900">3cm-app</td>
-                  <td class="px-3 py-2">30 mm</td>
-                  <td class="px-3 py-2">Tableaux 3 cm avec grande icône, sans bandeau emplacement</td>
                 </tr>
                 <tr>
                   <td class="px-3 py-2 font-mono font-semibold text-slate-900">5cm</td>

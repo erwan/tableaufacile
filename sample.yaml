@@ -11,11 +11,10 @@
 
 title: Tableau principal — maison
 
-# Label height: 1.8cm | 3cm | 3cm-app | 5cm
+# Label height: 1.8cm | 3cm | 5cm
 #   1.8cm    icon 10 mm + label 8 mm, no location band; `color` paints the
 #            label instead. See sample-1.8cm.yaml.
 #   3cm      icon 10 mm + label 7 mm + location 13 mm   (modern panels)
-#   3cm-app  icon 18 mm + label 12 mm, no location band
 #   5cm      icon 18 mm + label 10 mm + location 22 mm  (older panels)
 format: 3cm
 

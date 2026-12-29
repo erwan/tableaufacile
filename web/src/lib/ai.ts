@@ -284,7 +284,7 @@ export function buildAiPrompt(options: BuildAiPromptOptions): string {
     siteUrl = SITE_URL,
   } = options;
 
-  const noLocation = format === "1.8cm" || format === "3cm-app";
+  const noLocation = format === "1.8cm";
   const mprLabel = modulesPerRow === null ? "null" : String(modulesPerRow);
   const docsUrl = `${SITE_URL}/llms.txt`;
 

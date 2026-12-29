@@ -42,9 +42,9 @@
   const coloredLabel = $derived(fmtSpec.coloredLabel);
 
   // Visual height scaling (approx 3.8px per mm, keeping exact relative proportions)
-  const iconBandPx = $derived(panel.format === "3cm-app" || panel.format === "5cm" ? 56 : 38);
+  const iconBandPx = $derived(panel.format === "5cm" ? 56 : 38);
   const labelBandPx = $derived(
-    panel.format === "3cm-app" ? 40 : panel.format === "5cm" ? 34 : panel.format === "1.8cm" ? 32 : 28,
+    panel.format === "5cm" ? 34 : panel.format === "1.8cm" ? 32 : 28,
   );
   const locBandPx = $derived(panel.format === "5cm" ? 64 : 44);
 

@@ -18,7 +18,6 @@
       "enum": [
         "1.8cm",
         "3cm",
-        "3cm-app",
         "5cm"
       ],
       "default": "3cm",
@@ -198,7 +197,7 @@
             },
             "location": {
               "type": "string",
-              "description": "Room or extra notes in the colored band (supports \\n). Ignored in 1.8cm and 3cm-app."
+              "description": "Room or extra notes in the colored band (supports \\n). Ignored in 1.8cm."
             },
             "color": {
               "oneOf": [

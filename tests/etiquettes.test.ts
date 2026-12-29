@@ -171,7 +171,6 @@ describe("geometry and formats", () => {
   it.each<[FormatName, number]>([
     ["1.8cm", 18],
     ["3cm", 30],
-    ["3cm-app", 30],
     ["5cm", 50],
   ])("strip height for %s is %d mm", (fmt, expectedMm) => {
     expect(stripHeight(fmt)).toBeCloseTo(expectedMm * MM, 6);
@@ -329,7 +328,7 @@ describe("panel parsing and validation", () => {
     expect(panel.rows[0]?.[0]?.color).toBe("#1a2b3c");
   });
 
-  it.each<FormatName>(["1.8cm", "3cm-app"])(
+  it.each<FormatName>(["1.8cm"])(
     "format %s without a location band warns instead of failing",
     (fmt) => {
       const panel = parse({
