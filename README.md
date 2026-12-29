@@ -20,37 +20,23 @@ strips line up with the breakers.
 └────────┴────────┴────────┴────────┘
 ```
 
-## Run it without installing
+## Run it
 
-The repository ships a self-contained launcher. Clone and go:
+Requires Node.js 20+. Dependencies: `yaml`, `pdf-lib`.
 
 ```sh
+npm install
+npm run build
 cp sample.yaml panel.yaml
-./etiquettes panel.yaml -o panel.pdf
+npm run etiquettes -- panel.yaml -o panel.pdf
 ```
 
-It is a [PEP 723](https://peps.python.org/pep-0723/) script: [uv](https://docs.astral.sh/uv/)
-reads the dependency list from its header, provisions them in a cached
-environment and runs the code straight from `src/`. No virtualenv, no install
-step, nothing written into the checkout.
-
-If you already have `pyyaml` and `reportlab` available, plain Python works too:
+Or link the CLI globally from the checkout:
 
 ```sh
-python etiquettes panel.yaml
+npm link
+etiquettes panel.yaml -o panel.pdf
 ```
-
-## Install
-
-```sh
-uv tool install .
-# or
-pipx install .
-```
-
-Then drop the `./` and use `etiquettes` from anywhere.
-
-Requires Python 3.11+. Dependencies: `pyyaml`, `reportlab`.
 
 ## Usage
 
@@ -65,7 +51,7 @@ Two commented, ready-to-render examples sit at the root of this repository:
 [`sample-1.8cm.yaml`](sample-1.8cm.yaml) (the short `1.8cm` format, with colour
 on the labels).
 
-Every command below also works as `./etiquettes …` from the checkout.
+Every command below also works as `npm run etiquettes -- …` from the checkout.
 
 | Command | Effect |
 | --- | --- |
@@ -252,20 +238,18 @@ Thicker paper (120–160 g/m²) holds up much better than plain 80 g/m².
 ## Development
 
 ```sh
-uv sync --no-install-project   # dependencies only, package stays uninstalled
-uv run --no-sync pytest        # 45 tests
-uv run --no-sync ruff check src tests
-uv run --no-sync ruff format src tests
+npm install
+npm run typecheck    # tsc --noEmit
+npm run build        # compile src/ -> dist/
+npm test             # 61 tests via vitest
 ```
 
-`pytest` is configured with `pythonpath = ["src"]`, so the tests run against
-the working tree without an install step.
+The core modules (`src/icons.ts`, `src/panel.ts`, `src/render.ts`) are pure and
+browser-safe (no filesystem imports), ready to be shared with a web UI. Node.js
+filesystem helpers live in `src/node.ts` and the CLI in `src/cli.ts`.
 
-The layout is defined in one place, `src/etiquettes/render.py`: `MODULE_W` is
-the 18 mm pitch, `FORMATS` the band heights, `COLORS` the palette.
-
-`./etiquettes` duplicates the runtime dependencies in its PEP 723 header;
-`tests/test_runner.py` fails if they drift from `pyproject.toml`.
+The layout is defined in one place, `src/render.ts`: `MODULE_W` is the 18 mm
+pitch, `FORMATS` the band heights, `COLORS` the palette.
 
 ## Credits and licensing
 
